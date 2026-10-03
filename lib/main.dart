@@ -6,11 +6,23 @@ import 'core/bindings/app_binding.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/theme_controller.dart';
+import 'data/database/db_helper.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppBinding().dependencies();
+  await _bukaDatabase();
   runApp(const MonevaApp());
+}
+
+/// Bootstrap DB (PRD bagian 4: main.dart = DB init + splash).
+/// Kalau gagal buka, app tetap jalan - L02 nampilin error inline.
+Future<void> _bukaDatabase() async {
+  try {
+    Get.put<DbHelper>(await DbHelper.open(), permanent: true);
+  } catch (e) {
+    debugPrint('DB gagal dibuka: $e');
+  }
 }
 
 class MonevaApp extends StatelessWidget {
@@ -33,7 +45,7 @@ class MonevaApp extends StatelessWidget {
                 ),
               )
             : tema,
-        initialRoute: AppRoutes.shell,
+        initialRoute: AppRoutes.splash,
         getPages: appPages,
         initialBinding: AppBinding(),
         defaultTransition: Transition.rightToLeft,

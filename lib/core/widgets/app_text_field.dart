@@ -16,6 +16,7 @@ class AppTextField extends StatefulWidget {
     this.suffix,
     this.prefix,
     this.maxLenght,
+    this.enabled = true,
   });
 
   final String? label;
@@ -29,6 +30,7 @@ class AppTextField extends StatefulWidget {
   final Widget? suffix;
   final Widget? prefix;
   final int? maxLenght;
+  final bool enabled;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -88,9 +90,14 @@ class _AppTextFieldState extends State<AppTextField> {
               controller: widget.controller,
               keyboardType: widget.keyboardType,
               obscureText: widget.obscureText,
+              enabled: widget.enabled,
               onChanged: widget.onChanged,
               maxLength: widget.maxLenght,
-              style: textTheme.bodyMedium,
+              style: widget.enabled
+                  ? textTheme.bodyMedium
+                  : textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textDisabled,
+                    ),
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
