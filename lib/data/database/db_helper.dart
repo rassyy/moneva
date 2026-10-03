@@ -1,5 +1,6 @@
 // MONEVA - pembuka database, skema 9 tabel, migrasi, seed kategori bawaan.
-// Skema SQL persis PRD bagian 5 (nama + tipe kolom tidak boleh berubah).
+// Skema SQL persis PRD bagian 5 (nama + tipe kolom tidak boleh berubah),
+// kecuali tambahan auth T03 di t_user: password_hash + sesi_aktif.
 // Perubahan kolom = tambah versi dbVersion + langkah di _onUpgrade.
 
 import 'package:path/path.dart' as p;
@@ -27,7 +28,7 @@ class DbHelper {
       hutangPiutangDao = HutangPiutangDao(db),
       peringatanDao = PeringatanDao(db);
 
-  static const int dbVersion = 1;
+  static const int dbVersion = 2;
   static const String dbName = 'moneva.db';
 
   final Database db;
@@ -64,8 +65,13 @@ class DbHelper {
   }
 
   static Future<void> _onUpgrade(Database db, int from, int to) async {
-    // Tambah langkah migrasi urut naik:
-    // if (from < 2) await db.execute('ALTER TABLE ...');
+    // T03: auth lokal - hash password + penanda sesi login di t_user.
+    if (from < 2) {
+      await db.execute('ALTER TABLE t_user ADD COLUMN password_hash TEXT');
+      await db.execute(
+        'ALTER TABLE t_user ADD COLUMN sesi_aktif INTEGER DEFAULT 0',
+      );
+    }
   }
 
   /// 9 kategori bawaan (DESIGN.md 3.4 warna, 9 ikon wajib pool DESIGN.md 9).
@@ -112,7 +118,8 @@ CREATE TABLE t_user (
   email TEXT, nama TEXT, status TEXT,
   tema TEXT DEFAULT 'teal', bahasa TEXT DEFAULT 'id',
   izin_notifikasi INTEGER DEFAULT 1,
-  dibuat_pada TEXT
+  dibuat_pada TEXT,
+  password_hash TEXT, sesi_aktif INTEGER DEFAULT 0
 )''',
     '''
 CREATE TABLE t_jawaban_kuis (

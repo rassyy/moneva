@@ -59,6 +59,7 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   assets:
+    - assets/images/
     - assets/model/moneva_classifier.tflite
     - assets/model/moneva_tokenizer.json
     - assets/model/moneva_kmeans.json

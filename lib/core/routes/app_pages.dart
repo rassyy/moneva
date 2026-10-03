@@ -1,12 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../features/onboarding/login_controller.dart';
+import '../../features/onboarding/login_view.dart';
+import '../../features/onboarding/splash_controller.dart';
+import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
 import '../../features/shell/shell_binding.dart';
 import '../../features/shell/shell_view.dart';
 import 'app_routes.dart';
 
 final List<GetPage<dynamic>> appPages = [
+  GetPage(
+    name: AppRoutes.splash,
+    page: () => const SplashView(),
+    binding: SplashBinding(),
+    transition: Transition.fade,
+  ),
+  GetPage(
+    name: AppRoutes.login,
+    page: () => const LoginView(),
+    binding: LoginBinding(),
+    transition: Transition.fade,
+  ),
   GetPage(
     name: AppRoutes.shell,
     page: () => const ShellView(),

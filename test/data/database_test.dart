@@ -15,6 +15,9 @@ const _kolomPrd = <String, List<String>>{
     'bahasa TEXT',
     'izin_notifikasi INTEGER',
     'dibuat_pada TEXT',
+    // auth T03 (PRD 5 + migrasi dbVersion 2)
+    'password_hash TEXT',
+    'sesi_aktif INTEGER',
   ],
   't_jawaban_kuis': [
     'id INTEGER',
