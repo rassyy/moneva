@@ -46,11 +46,12 @@ class MonevaClassifier {
 
     final tokens = <String, int>{};
     final idf = List<double>.filled(vocabSize, 0);
-    tokensRaw.forEach((t, v) {
-      final idx = (v as List)[0] as int;
-      tokens[t] = idx;
-      idf[idx] = (v as List)[1].toDouble();
-    });
+    for (final e in tokensRaw.entries) {
+      final v = e.value as List;
+      final idx = v[0] as int;
+      tokens[e.key] = idx;
+      idf[idx] = v[1].toDouble();
+    }
 
     final cls = MonevaClassifier._(labels, tokens, idf, vocabSize);
     final options = InterpreterOptions()..threads = 1;
@@ -80,11 +81,11 @@ class MonevaClassifier {
     }
     if (counts.isEmpty) return vec;
     var sumSq = 0.0;
-    counts.forEach((i, c) {
-      final v = (1.0 + log(c)) * _idf[i];
-      vec[i] = v;
+    for (final e in counts.entries) {
+      final v = (1.0 + log(e.value)) * _idf[e.key];
+      vec[e.key] = v;
       sumSq += v * v;
-    });
+    }
     final norm = sqrt(sumSq);
     if (norm > 0) {
       for (var i = 0; i < _vocabSize; i++) {
