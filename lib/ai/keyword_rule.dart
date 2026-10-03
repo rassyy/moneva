@@ -25,18 +25,19 @@ class KeywordRule {
     final text = ' ${deskripsi.toLowerCase()} ';
     KeywordMatch? best;
     var bestLen = 0;
-    custom.forEach((kategoriId, kataList) {
-      for (final k in kataList) {
+    for (final entry in custom.entries) {
+      for (final k in entry.value) {
         if (k.isEmpty) continue;
-        // word-boundary: \b pakai escape biar aman untuk tanda baca
-        final re = RegExp(r'(?<![\p{L}\p{N}])' + RegExp.escape(k) + r'(?![\p{L}\p{N}])',
-            unicode: true);
+        // word-boundary pakai escape biar aman untuk tanda baca
+        final pattern =
+            r'(?<![\p{L}\p{N}])' + RegExp.escape(k) + r'(?![\p{L}\p{N}])';
+        final re = RegExp(pattern, unicode: true);
         if (re.hasMatch(text) && k.length > bestLen) {
-          best = KeywordMatch(kategoriId, k);
+          best = KeywordMatch(entry.key, k);
           bestLen = k.length;
         }
       }
-    });
+    }
     return best;
   }
 }

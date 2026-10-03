@@ -9,7 +9,6 @@
 // Urutan fitur WAJIB sama dengan jawaban kuis yang dikirim ke classify().
 
 import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/services.dart' show rootBundle;
 
 class ProfilCluster {
@@ -37,9 +36,10 @@ class KmeansProfiler {
         .map((row) => (row as List).map((e) => (e as num).toDouble()).toList())
         .toList();
     final mapping = <int, Map<String, dynamic>>{};
-    (json['cluster_mapping'] as Map<String, dynamic>).forEach((k, v) {
-      mapping[int.parse(k)] = v as Map<String, dynamic>;
-    });
+    final rawMapping = json['cluster_mapping'] as Map<String, dynamic>;
+    for (final e in rawMapping.entries) {
+      mapping[int.parse(e.key)] = e.value as Map<String, dynamic>;
+    }
     return KmeansProfiler._(mean, std, centroids, mapping);
   }
 
