@@ -1,5 +1,5 @@
 name: moneva
-description: "A new Flutter project."
+description: "MONEVA - Mobile Expense, Financial Analysis and AI Recommendation."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -31,9 +31,15 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  get: ^4.6.6               # state management + navigation (modul 11)
+  sqflite: ^2.4.1           # database lokal 9 tabel (ERD Tahap 2)
+  path: ^1.9.0
+  tflite_flutter: ^0.11.0   # model klasifikasi transaksi
+  google_fonts: ^6.2.1      # Plus Jakarta Sans (DESIGN.md 3.5)
+  intl: ^0.19.0             # format rupiah + tanggal
+  flutter_local_notifications: ^18.0.1  # notifikasi peringatan anggaran
+  connectivity_plus: ^6.1.0  # strip offline (DESIGN.md ketentuan umum)
 
 dev_dependencies:
   flutter_test:
@@ -51,6 +57,10 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  assets:
+    - assets/model/moneva_classifier.tflite
+    - assets/model/moneva_tokenizer.json
+    - assets/model/moneva_kmeans.json
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
