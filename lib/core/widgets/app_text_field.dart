@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+
+class AppTextField extends StatefulWidget {
+  const AppTextField({
+    super.key,
+    this.label,
+    this.hint,
+    this.controller,
+    this.errorText,
+    this.helperText,
+    this.keyboardType,
+    this.obscureText = false,
+    this.onChanged,
+    this.suffix,
+    this.prefix,
+    this.maxLenght,
+  });
+
+  final String? label;
+  final String? hint;
+  final TextEditingController? controller;
+  final String? errorText;
+  final String? helperText;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final ValueChanged<String>? onChanged;
+  final Widget? suffix;
+  final Widget? prefix;
+  final int? maxLenght;
+
+  @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  late final FocusNode _fokus = FocusNode()..addListener(() => setState(() {}));
+
+  bool get _fokusAktif => _fokus.hasFocus;
+  bool get _adaError => widget.errorText != null;
+
+  @override
+  void dispose() {
+    _fokus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+
+    Color garis = AppColors.border;
+    double tebal = 1;
+    if (_adaError) {
+      garis = AppColors.danger;
+      tebal = 2;
+    } else if (_fokusAktif) {
+      garis = scheme.primary;
+      tebal = 2;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.label != null) ...[
+          Text(
+            widget.label!,
+            style: textTheme.labelSmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 4),
+        ],
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: garis, width: tebal),
+          ),
+          child: Center(
+            child: TextField(
+              focusNode: _fokus,
+              controller: widget.controller,
+              keyboardType: widget.keyboardType,
+              obscureText: widget.obscureText,
+              onChanged: widget.onChanged,
+              maxLength: widget.maxLenght,
+              style: textTheme.bodyMedium,
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                counterText: '',
+                hintText: widget.hint,
+                prefixIcon: widget.prefix,
+                suffixIcon: widget.suffix,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 16,
+          child: _adaError
+              ? Text(
+                  widget.errorText!,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: AppColors.danger,
+                  ),
+                )
+              : widget.helperText != null
+                  ? Text(
+                      widget.helperText!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(fontSize: 12),
+                    )
+                  : null,
+        ),
+      ],
+    );
+  }
+}
