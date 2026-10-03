@@ -1,0 +1,22 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../features/onboarding/tema_view.dart';
+import '../../features/shell/shell_binding.dart';
+import '../../features/shell/shell_view.dart';
+import 'app_routes.dart';
+
+final List<GetPage<dynamic>> appPages = [
+  GetPage(
+    name: AppRoutes.shell,
+    page: () => const ShellView(),
+    binding: ShellBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.tema,
+    page: () => const TemaView(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+];
