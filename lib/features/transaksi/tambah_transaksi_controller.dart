@@ -9,6 +9,7 @@ import '../../core/utils/formatter.dart';
 import '../../data/database/db_helper.dart';
 import '../home/home_controller.dart';
 import '../riwayat/riwayat_controller.dart';
+import 'detail_transaksi_controller.dart';
 
 /// t_kategori.kata_kunci dipisah koma -> kategori_id -> daftar kata lowercase
 /// (kontrak customKeywordMap AiService - PRD bagian 8).
@@ -295,6 +296,9 @@ class TambahTransaksiController extends PageStateController {
     }
     if (Get.isRegistered<RiwayatController>()) {
       Get.find<RiwayatController>().muat();
+    }
+    if (Get.isRegistered<DetailController>()) {
+      Get.find<DetailController>().muat();
     }
   }
 
