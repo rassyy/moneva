@@ -14,6 +14,13 @@ const _frekBelanja = <String, double>{
   'Sering (hampir tiap hari)': 25,
 };
 
+/// Frekuensi belanja per bulan dari pilihan Q8 (0 kalau belum dijawab).
+/// Dipakai juga L07 buat Q9 x frekuensi.
+double frekBulan(String? pilihanQ8) {
+  if (pilihanQ8 == null) return 0;
+  return _frekBelanja[pilihanQ8] ?? 0;
+}
+
 const _prioritas = <String, double>{
   'Nabung dulu': 5,
   'Kebutuhan dulu': 3,

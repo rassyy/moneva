@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../features/onboarding/hasil_rencana_controller.dart';
 import '../../features/onboarding/hasil_rencana_view.dart';
 import '../../features/onboarding/kuis_controller.dart';
 import '../../features/onboarding/kuis_view.dart';
@@ -71,6 +72,7 @@ final List<GetPage<dynamic>> appPages = [
   GetPage(
     name: AppRoutes.hasilRencana,
     page: () => const HasilRencanaView(),
+    binding: HasilRencanaBinding(),
     transition: Transition.rightToLeft,
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,

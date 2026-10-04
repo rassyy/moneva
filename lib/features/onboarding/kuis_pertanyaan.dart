@@ -20,6 +20,21 @@ class JawabanKuis {
 
   static const kosong = JawabanKuis();
 
+  /// Baca dari baris t_jawaban_kuis (DAO byUser).
+  factory JawabanKuis.dariBaris(List<Map<String, Object?>> rows) {
+    final nominal = <String, double>{};
+    final pilihanMap = <String, String>{};
+    for (final r in rows) {
+      final kode = r['kode_pertanyaan'] as String?;
+      if (kode == null) continue;
+      final n = r['jawaban_nominal'] as num?;
+      if (n != null) nominal[kode] = n.toDouble();
+      final p = r['jawaban_pilihan'] as String?;
+      if (p != null) pilihanMap[kode] = p;
+    }
+    return JawabanKuis(nominal: nominal, pilihan: pilihanMap);
+  }
+
   double? nominalDari(String kode) => nominal[kode];
   String? pilihanDari(String kode) => pilihan[kode];
 

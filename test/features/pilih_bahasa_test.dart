@@ -129,7 +129,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Hasil Rencana Keuangan'), findsOneWidget);
+    expect(find.text('RENCANA KEUANGAN KAMU'), findsOneWidget);
+    expect(find.text('Ini perkiraanmu bulan ini'), findsOneWidget);
     final user = await helper.userDao.sesiAktif();
     expect(user?['bahasa'], 'en');
   });
