@@ -199,7 +199,7 @@ Detail lengkap di DESIGN.md bagian 3. Yang sering dipakai:
 - Warna 9 kategori **FIXED**, tidak ikut tema
 - Tipografi: Plus Jakarta Sans - display 28/700, title 20/700, heading 16/600,
   body 14/400, caption 12/400
-- Grid 4px; radius kartu 16, tombol 12, chip 999, sheet 24; bottom nav 64; FAB 56
+- Grid 4px; radius kartu 16, tombol 12, chip 999, sheet 24; bottom nav 64 (4 tab: Beranda/Riwayat/Anggaran/Profil); FAB 56
 - Elevation: kartu 0 (pakai border 1px), sheet 8, dialog 12, FAB 4
 
 ## 8. Kontrak AI (dipakai UI tanpa tahu isi model)
