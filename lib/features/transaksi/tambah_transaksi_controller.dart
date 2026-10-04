@@ -7,6 +7,7 @@ import '../../ai/ai_service.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/utils/formatter.dart';
 import '../../data/database/db_helper.dart';
+import '../anggaran/anggaran_controller.dart';
 import '../home/home_controller.dart';
 import '../riwayat/riwayat_controller.dart';
 import 'detail_transaksi_controller.dart';
@@ -290,6 +291,8 @@ class TambahTransaksiController extends PageStateController {
   }
 
   /// Balik ke layar asal (L08/L10/L11) + refresh lewat Obx/GetX.
+  /// Anggaran ikut di-refresh: pemakaian kategori L12 dihitung ulang dari
+  /// t_transaksi, jadi transaksi baru langsung mengubah progresnya.
   void _segarkanLayar() {
     if (Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().muat();
@@ -299,6 +302,9 @@ class TambahTransaksiController extends PageStateController {
     }
     if (Get.isRegistered<DetailController>()) {
       Get.find<DetailController>().muat();
+    }
+    if (Get.isRegistered<AnggaranController>()) {
+      Get.find<AnggaranController>().muat();
     }
   }
 

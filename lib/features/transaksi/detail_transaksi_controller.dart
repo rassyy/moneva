@@ -5,6 +5,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../data/database/db_helper.dart';
 import '../../data/database/transaksi_dao.dart';
+import '../anggaran/anggaran_controller.dart';
 import '../home/home_controller.dart';
 import '../riwayat/riwayat_controller.dart';
 
@@ -99,12 +100,16 @@ class DetailController extends PageStateController {
       if (row.containsKey(k)) k: row[k],
   };
 
+  /// Refresh L10 + L08 + L12 (progres anggaran ikut turun/naik).
   void _segarkan() {
     if (Get.isRegistered<RiwayatController>()) {
       Get.find<RiwayatController>().muat();
     }
     if (Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().muat();
+    }
+    if (Get.isRegistered<AnggaranController>()) {
+      Get.find<AnggaranController>().muat();
     }
   }
 }

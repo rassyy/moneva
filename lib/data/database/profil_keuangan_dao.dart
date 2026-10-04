@@ -13,4 +13,26 @@ class ProfilKeuanganDao extends BaseDao {
     );
     return rows.isEmpty ? null : rows.first;
   }
+
+  /// Tambah atau perbarui profil keuangan user (dipakai T18 K-Means, dan
+  /// "Ulangi Kuis" di L13 buat nyimpen hasil baru).
+  Future<int> simpan({
+    required int userId,
+    required String hasilKmeans,
+    required double skorSensitivitas,
+    required double batasAmanPerBulan,
+    required double targetNabung,
+  }) async {
+    final lama = await byUser(userId);
+    final baris = <String, Object?>{
+      'hasil_kmeans': hasilKmeans,
+      'skor_sensitivitas': skorSensitivitas,
+      'batas_aman_per_bulan': batasAmanPerBulan,
+      'target_nabung': targetNabung,
+    };
+    if (lama == null) return insert({'user_id': userId, ...baris});
+    final id = lama['id']! as int;
+    await update(id, baris);
+    return id;
+  }
 }
