@@ -78,7 +78,7 @@ class KuisController extends PageStateController {
     statusUser = (user['status'] as String?) ?? 'mahasiswa';
 
     final rows = await db.jawabanKuisDao.byUser(userId!);
-    jawaban = _dariBaris(rows);
+    jawaban = JawabanKuis.dariBaris(rows);
     kode.value = _cariBelumTerjawab() ?? tampil.lastOrNull?.kode;
     if (kode.value != null) _isiInputDariSimpanan();
     return true;
@@ -88,20 +88,6 @@ class KuisController extends PageStateController {
   Future<void> muat() async {
     errorIsi.value = null;
     await super.muat();
-  }
-
-  JawabanKuis _dariBaris(List<Map<String, Object?>> rows) {
-    final nominal = <String, double>{};
-    final pilihanMap = <String, String>{};
-    for (final r in rows) {
-      final kode = r['kode_pertanyaan'] as String?;
-      if (kode == null) continue;
-      final n = r['jawaban_nominal'] as num?;
-      if (n != null) nominal[kode] = n.toDouble();
-      final p = r['jawaban_pilihan'] as String?;
-      if (p != null) pilihanMap[kode] = p;
-    }
-    return JawabanKuis(nominal: nominal, pilihan: pilihanMap);
   }
 
   String? _cariBelumTerjawab() {
