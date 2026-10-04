@@ -416,7 +416,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Anggaran kamu belum ada'), findsOneWidget);
+      expect(find.text('Total batas'), findsOneWidget,
+          reason: 'L12 tampil dengan batas 450rb (T11)');
+      expect(find.text('Rp 450.000'), findsOneWidget);
+      expect(find.text('Ubah batas'), findsOneWidget,
+          reason: 'satu kategori berbatas (T11)');
     });
 
     testWidgets('tanpa peringatan: strip alert disembunyikan', (tester) async {

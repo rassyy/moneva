@@ -53,6 +53,20 @@ const _bulanPanjang = <String>[
 
 String _dua(int n) => n.toString().padLeft(2, '0');
 
+/// 1..12 -> 'Januari' (kategori chip periode L12).
+String namaBulan(int bulan) =>
+    (bulan >= 1 && bulan <= 12) ? _bulanPanjang[bulan - 1] : '';
+
+/// '2026-10' -> 'Oktober 2026' (label chip periode L12 butir 1).
+String labelPeriode(String kunci) {
+  final bagian = kunci.split('-');
+  if (bagian.length < 2) return kunci;
+  final bulan = int.tryParse(bagian[1]);
+  if (bulan == null) return kunci;
+  final nama = namaBulan(bulan);
+  return nama.isEmpty ? kunci : '$nama ${bagian[0]}';
+}
+
 /// DateTime -> '2025-10-03T14:30:00' (format kolom t_transaksi.tanggal).
 String isoTanpaZona(DateTime t) =>
     '${t.year}-${_dua(t.month)}-${_dua(t.day)}'
