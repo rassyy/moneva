@@ -79,7 +79,9 @@ class AppChip extends StatelessWidget {
         color: latar,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Center(child: isi),
+      // Tanpa Center/alignment: Container jadi selebar isi (Row min).
+      // Center bikin chip melebar sampai batas constraints - salah di Wrap.
+      child: isi,
     );
 
     if (onTap == null) return chip;
