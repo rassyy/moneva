@@ -34,6 +34,14 @@ class UserDao extends BaseDao {
   Future<int> simpanStatus(int userId, String status) =>
       update(userId, {'status': status});
 
+  /// Preferensi L05 (t_user.tema: teal/navy/pink).
+  Future<int> simpanTema(int userId, String tema) =>
+      update(userId, {'tema': tema});
+
+  /// Preferensi L06 (t_user.bahasa: id-santai/id-formal/en).
+  Future<int> simpanBahasa(int userId, String bahasa) =>
+      update(userId, {'bahasa': bahasa});
+
   /// Daftar akun email + hash, langsung buka sesi. Return id user.
   Future<int> daftar({
     required String email,

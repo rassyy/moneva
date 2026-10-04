@@ -11,6 +11,11 @@ import 'package:moneva/core/theme/theme_controller.dart';
 import 'package:moneva/core/widgets/main_bottom_nav.dart';
 import 'package:moneva/core/widgets/offline_strip.dart';
 import 'package:moneva/core/widgets/skeleton.dart';
+import 'package:moneva/data/database/db_helper.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+// T06: L05 pilih tema butuh sesi di t_user, jadi tes ini bawa DB in-memory.
+late DbHelper helper;
 
 Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -31,7 +36,21 @@ Future<void> _tungguMuat(WidgetTester tester) async {
 }
 
 void main() {
-  tearDown(() => Get.reset());
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+  });
+
+  setUp(() async {
+    helper = await DbHelper.open(path: inMemoryDatabasePath);
+    Get.put<DbHelper>(helper);
+    await helper.userDao.tamu();
+  });
+
+  tearDown(() async {
+    await helper.close();
+    Get.reset();
+  });
 
   testWidgets('shell punya bottom nav 4 tab, loading lalu kosong',
       (tester) async {
