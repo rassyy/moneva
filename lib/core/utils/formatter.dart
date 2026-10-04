@@ -20,3 +20,61 @@ String formatRupiah(num nilai, {String pemisah = '.'}) =>
 /// 'Rp 450.000 / 450.000 / ' -> 450000 (angka saja, 0 kalau tak ada).
 int bacaNominal(String teks) =>
     int.tryParse(teks.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
+const _bulanPendek = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+const _bulanPanjang = <String>[
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+String _dua(int n) => n.toString().padLeft(2, '0');
+
+/// DateTime -> '2025-10-03T14:30:00' (format kolom t_transaksi.tanggal).
+String isoTanpaZona(DateTime t) =>
+    '${t.year}-${_dua(t.month)}-${_dua(t.day)}'
+    'T${_dua(t.hour)}:${_dua(t.minute)}:${_dua(t.second)}';
+
+/// '2025-10-03T14:30:00' -> '3 Okt 2025' (DESIGN.md bagian 4).
+String tanggalPendek(String iso) {
+  final t = DateTime.tryParse(iso);
+  if (t == null) return '';
+  return '${t.day} ${_bulanPendek[t.month - 1]} ${t.year}';
+}
+
+/// '2025-10-03T14:30:00' -> '3 Oktober 2025' (grup daftar L10).
+String tanggalPanjang(String iso) {
+  final t = DateTime.tryParse(iso);
+  if (t == null) return '';
+  return '${t.day} ${_bulanPanjang[t.month - 1]} ${t.year}';
+}
+
+/// '2025-10-03T14:30:00' -> '14.30' (DESIGN.md bagian 4).
+String jamDari(String iso) {
+  final t = DateTime.tryParse(iso);
+  if (t == null) return '';
+  return '${_dua(t.hour)}.${_dua(t.minute)}';
+}

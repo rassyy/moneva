@@ -17,6 +17,7 @@ import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
 import '../../features/shell/shell_binding.dart';
 import '../../features/shell/shell_view.dart';
+import '../../features/transaksi/tambah_transaksi_controller.dart';
 import '../../features/transaksi/tambah_transaksi_view.dart';
 import 'app_routes.dart';
 
@@ -78,10 +79,11 @@ final List<GetPage<dynamic>> appPages = [
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
-  // L09 modal dari FAB L08 - isi form digarap T09 (lihat view placeholder).
+  // L09 modal dari FAB L08 - form tambah transaksi (T09), mode edit dari L11.
   GetPage(
     name: AppRoutes.tambahTransaksi,
     page: () => const TambahTransaksiView(),
+    binding: TambahTransaksiBinding(),
     transition: Transition.downToUp,
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
