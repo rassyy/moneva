@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
+import '../../core/locale/locale_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
@@ -152,10 +153,12 @@ class ProfilView extends GetView<ProfilController> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              'Santai',
-                              style: textTheme.bodySmall
-                                  ?.copyWith(fontSize: 12),
+                            Obx(
+                              () => Text(
+                                Get.find<LocaleController>().namaSingkat(),
+                                style: textTheme.bodySmall
+                                    ?.copyWith(fontSize: 12),
+                              ),
                             ),
                             const SizedBox(width: 4),
                             const Icon(
@@ -165,7 +168,8 @@ class ProfilView extends GetView<ProfilController> {
                             ),
                           ],
                         ),
-                        onTap: () => _belum('T06'),
+                        onTap: () =>
+                            Get.toNamed(AppRoutes.pilihBahasa),
                       ),
                       const _Pembatas(),
                       _Baris(

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'core/bindings/app_binding.dart';
+import 'core/locale/locale_controller.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/theme_controller.dart';
@@ -20,8 +21,24 @@ Future<void> main() async {
 Future<void> _bukaDatabase() async {
   try {
     Get.put<DbHelper>(await DbHelper.open(), permanent: true);
+    await _terapkanPreferensi();
   } catch (e) {
     debugPrint('DB gagal dibuka: $e');
+  }
+}
+
+/// Preferensi t_user (tema + bahasa) di-apply saat app start (T06).
+Future<void> _terapkanPreferensi() async {
+  try {
+    final user = await Get.find<DbHelper>().userDao.sesiAktif();
+    if (user == null) return;
+    final tema = user['tema'] as String?;
+    if (tema != null && tema.isNotEmpty) {
+      Get.find<ThemeController>().pilih(tema);
+    }
+    Get.find<LocaleController>().terapkan(user['bahasa'] as String?);
+  } catch (e) {
+    debugPrint('Preferensi gagal dibaca: $e');
   }
 }
 

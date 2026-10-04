@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../features/onboarding/hasil_rencana_view.dart';
 import '../../features/onboarding/kuis_controller.dart';
 import '../../features/onboarding/kuis_view.dart';
 import '../../features/onboarding/login_controller.dart';
 import '../../features/onboarding/login_view.dart';
+import '../../features/onboarding/pilih_bahasa_controller.dart';
+import '../../features/onboarding/pilih_bahasa_view.dart';
 import '../../features/onboarding/pilih_status_controller.dart';
 import '../../features/onboarding/pilih_status_view.dart';
+import '../../features/onboarding/pilih_tema_controller.dart';
 import '../../features/onboarding/splash_controller.dart';
 import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
@@ -51,6 +55,22 @@ final List<GetPage<dynamic>> appPages = [
   GetPage(
     name: AppRoutes.tema,
     page: () => const TemaView(),
+    binding: PilihTemaBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+  GetPage(
+    name: AppRoutes.pilihBahasa,
+    page: () => const PilihBahasaView(),
+    binding: PilihBahasaBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+  GetPage(
+    name: AppRoutes.hasilRencana,
+    page: () => const HasilRencanaView(),
     transition: Transition.rightToLeft,
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,

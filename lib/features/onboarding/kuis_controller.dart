@@ -259,9 +259,12 @@ class KuisController extends PageStateController {
       _isiInputDariSimpanan();
       return;
     }
-    // Soal terakhir selesai -> L05 pilih tema.
+    // Soal terakhir selesai -> L05 pilih tema (mode onboarding).
     if (Get.key.currentState != null) {
-      await Get.toNamed<dynamic>(AppRoutes.tema);
+      await Get.toNamed<dynamic>(
+        AppRoutes.tema,
+        arguments: {'onboarding': true},
+      );
     }
   }
 

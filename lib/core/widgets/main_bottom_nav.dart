@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../locale/locale_controller.dart';
 import '../theme/app_colors.dart';
 
 class MonevaBottomNav extends StatelessWidget {
@@ -8,7 +10,12 @@ class MonevaBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onPilih;
 
-  static const _label = ['Beranda', 'Riwayat', 'Anggaran', 'Profil'];
+  static const _kunci = [
+    'nav_home',
+    'nav_riwayat',
+    'nav_anggaran',
+    'nav_profil',
+  ];
   static const _ikon = [
     Icons.home_outlined,
     Icons.receipt_long_outlined,
@@ -34,40 +41,46 @@ class MonevaBottomNav extends StatelessWidget {
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      child: SizedBox(
-        height: 64,
-        child: Row(
-          children: [
-            for (var i = 0; i < _label.length; i++)
-              Expanded(
-                child: InkWell(
-                  onTap: () => onPilih(i),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        i == index ? _ikonAktif[i] : _ikon[i],
-                        size: 24,
-                        color:
-                            i == index ? scheme.primary : AppColors.textSecondary,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _label[i],
-                        style: textTheme.labelSmall?.copyWith(
-                          fontSize: 10,
+      child: Obx(() {
+        final locale = Get.find<LocaleController>();
+        final label = [for (final k in _kunci) locale.tr(k)];
+
+        return SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var i = 0; i < label.length; i++)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => onPilih(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          i == index ? _ikonAktif[i] : _ikon[i],
+                          size: 24,
                           color: i == index
                               ? scheme.primary
                               : AppColors.textSecondary,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          label[i],
+                          style: textTheme.labelSmall?.copyWith(
+                            fontSize: 10,
+                            color: i == index
+                                ? scheme.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
