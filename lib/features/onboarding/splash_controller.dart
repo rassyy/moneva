@@ -17,14 +17,26 @@ class SplashController extends GetxController {
     if (!Get.isRegistered<SplashController>()) return;
 
     int? userId;
+    String? status;
     try {
-      userId = await Get.find<DbHelper>().userDao.sesiAktifId();
+      final userDao = Get.find<DbHelper>().userDao;
+      userId = await userDao.sesiAktifId();
+      status = userId == null
+          ? null
+          : (await userDao.sesiAktif())?['status'] as String?;
     } catch (_) {
       userId = null;
     }
     if (!Get.isRegistered<SplashController>()) return;
 
-    Get.offAllNamed(userId == null ? AppRoutes.login : AppRoutes.shell);
+    if (userId == null) {
+      Get.offAllNamed(AppRoutes.login);
+    } else if (status == null || status.isEmpty) {
+      // Sesi ada tapi onboarding L03 belum jalan.
+      Get.offAllNamed(AppRoutes.pilihStatus);
+    } else {
+      Get.offAllNamed(AppRoutes.shell);
+    }
   }
 }
 
