@@ -13,6 +13,8 @@ class ShellView extends GetView<ShellController> {
 
   @override
   Widget build(BuildContext context) {
+    final warna = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: Obx(
         () => IndexedStack(
@@ -25,6 +27,18 @@ class ShellView extends GetView<ShellController> {
           ],
         ),
       ),
+      // FAB L08 butir 8 (56, kanan 16) - cuma di tab Beranda.
+      floatingActionButton: Obx(() {
+        if (controller.tab.value != 0) return const SizedBox.shrink();
+        return FloatingActionButton(
+          onPressed: controller.tambahTransaksi,
+          backgroundColor: warna.primary,
+          foregroundColor: warna.onPrimary,
+          elevation: 4,
+          tooltip: 'Tambah Transaksi',
+          child: const Icon(Icons.add, size: 28),
+        );
+      }),
       bottomNavigationBar: Obx(
         () => MonevaBottomNav(
           index: controller.tab.value,

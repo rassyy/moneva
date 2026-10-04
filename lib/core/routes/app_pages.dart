@@ -17,6 +17,7 @@ import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
 import '../../features/shell/shell_binding.dart';
 import '../../features/shell/shell_view.dart';
+import '../../features/transaksi/tambah_transaksi_view.dart';
 import 'app_routes.dart';
 
 final List<GetPage<dynamic>> appPages = [
@@ -74,6 +75,14 @@ final List<GetPage<dynamic>> appPages = [
     page: () => const HasilRencanaView(),
     binding: HasilRencanaBinding(),
     transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+  // L09 modal dari FAB L08 - isi form digarap T09 (lihat view placeholder).
+  GetPage(
+    name: AppRoutes.tambahTransaksi,
+    page: () => const TambahTransaksiView(),
+    transition: Transition.downToUp,
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
