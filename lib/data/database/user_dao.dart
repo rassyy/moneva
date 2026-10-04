@@ -42,6 +42,10 @@ class UserDao extends BaseDao {
   Future<int> simpanBahasa(int userId, String bahasa) =>
       update(userId, {'bahasa': bahasa});
 
+  /// Preferensi L13 (t_user.izin_notifikasi, default 1 = on).
+  Future<int> simpanNotifikasi(int userId, bool diizinkan) =>
+      update(userId, {'izin_notifikasi': diizinkan ? 1 : 0});
+
   /// Daftar akun email + hash, langsung buka sesi. Return id user.
   Future<int> daftar({
     required String email,
