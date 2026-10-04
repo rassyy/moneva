@@ -84,7 +84,7 @@ class LoginController extends GetxController {
         return;
       }
       await userDao.bukaSesi(user['id']! as int);
-      Get.offAllNamed(AppRoutes.shell);
+      _lanjutSetelahMasuk(user['status'] as String?);
     } catch (_) {
       errorSandi.value = 'Data lokal gagal dibaca, coba lagi';
     } finally {
@@ -106,7 +106,7 @@ class LoginController extends GetxController {
         email: mail,
         passwordHash: PasswordHash.hash(sandi.text),
       );
-      Get.offAllNamed(AppRoutes.shell);
+      Get.toNamed<dynamic>(AppRoutes.pilihStatus);
     } catch (_) {
       errorSandi.value = 'Data lokal gagal disimpan, coba lagi';
     } finally {
@@ -114,12 +114,24 @@ class LoginController extends GetxController {
     }
   }
 
+  /// Setelah sesi terbuka: status belum diisi -> onboarding L03,
+  /// sudah -> Beranda L08.
+  void _lanjutSetelahMasuk(String? status) {
+    if (status == null || status.isEmpty) {
+      Get.toNamed<dynamic>(AppRoutes.pilihStatus);
+    } else {
+      Get.offAllNamed(AppRoutes.shell);
+    }
+  }
+
   /// Mode tamu: bikin user_id baru tanpa email, langsung ke Beranda.
   Future<void> lanjutTamu() async {
     aksi.value = AuthAksi.tamu;
     try {
-      await Get.find<DbHelper>().userDao.tamu();
-      Get.offAllNamed(AppRoutes.shell);
+      final userDao = Get.find<DbHelper>().userDao;
+      await userDao.tamu();
+      final user = await userDao.sesiAktif();
+      _lanjutSetelahMasuk(user?['status'] as String?);
     } catch (_) {
       errorSandi.value = 'Data lokal gagal disimpan, coba lagi';
     } finally {

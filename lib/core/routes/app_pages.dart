@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../features/onboarding/kuis_view.dart';
 import '../../features/onboarding/login_controller.dart';
 import '../../features/onboarding/login_view.dart';
+import '../../features/onboarding/pilih_status_controller.dart';
+import '../../features/onboarding/pilih_status_view.dart';
 import '../../features/onboarding/splash_controller.dart';
 import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
@@ -22,6 +25,21 @@ final List<GetPage<dynamic>> appPages = [
     page: () => const LoginView(),
     binding: LoginBinding(),
     transition: Transition.fade,
+  ),
+  GetPage(
+    name: AppRoutes.pilihStatus,
+    page: () => const PilihStatusView(),
+    binding: PilihStatusBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+  GetPage(
+    name: AppRoutes.kuis,
+    page: () => const KuisView(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
   ),
   GetPage(
     name: AppRoutes.shell,

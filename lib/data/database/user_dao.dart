@@ -23,6 +23,17 @@ class UserDao extends BaseDao {
     return rows.isEmpty ? null : rows.first['id'] as int?;
   }
 
+  /// Baris user yang sesinya aktif (L03 baca status onboarding), null kalau
+  /// belum ada yang login.
+  Future<Map<String, Object?>?> sesiAktif() async {
+    final rows = await db.query(table, where: 'sesi_aktif = 1', limit: 1);
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// Simpan pilihan L03 ke t_user.status ('mahasiswa' | 'umum').
+  Future<int> simpanStatus(int userId, String status) =>
+      update(userId, {'status': status});
+
   /// Daftar akun email + hash, langsung buka sesi. Return id user.
   Future<int> daftar({
     required String email,
