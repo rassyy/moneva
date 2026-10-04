@@ -245,7 +245,7 @@ SELESAI KALAU: flutter analyze 0 error | 4 state ada | navigasi back jalan
 | T02 | Database: helper + 9 DAO + seed 9 kategori bawaan + unit test insert/query | fondasi |
 | T03 | L01 Splash + L02 Login/Registrasi (lokal, hash password + tombol guest) | onboarding |
 | T04 | L03 Pilih Status | |
-| T05 | L04 Kuis 12 soal (template, progres, simpan bertahap) | conditional Q3/Q4/Q6/Q12 |
+| T05 | L04 Kuis 12 soal (template, progres, simpan bertahap) | conditional: Q3 (Q2 bukan "Ga ngekos"), Q6 (Q5 bukan "Ga ada"), Q9 (Q8 bukan "Jarang") per DESIGN.md bagian 6 L04; Q4 & Q12 selalu tampil (nilai 0 kalau tak dijawab) |
 | T06 | L05 Pilih Tema + L06 Pilih Bahasa | |
 | T07 | L07 Hasil Rencana Keuangan (kalkulasi alokasi 6 bulan) | |
 | T08 | L08 Beranda (kartu sisa + donut + top3 kategori + strip alert + FAB) | |
