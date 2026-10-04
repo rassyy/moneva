@@ -35,4 +35,11 @@ class ProfilKeuanganDao extends BaseDao {
     await update(id, baris);
     return id;
   }
+
+  /// Buang profil keuangan user (dipakai "Ulangi Kuis" di L13).
+  Future<int> hapus(int userId) => db.delete(
+    table,
+    where: 'user_id = ?',
+    whereArgs: [userId],
+  );
 }
