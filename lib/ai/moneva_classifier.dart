@@ -33,7 +33,6 @@ class MonevaClassifier {
   final int _vocabSize;
 
   late final Interpreter _interpreter;
-  late final Tensor _input;
 
   static Future<MonevaClassifier> load() async {
     final raw = await rootBundle
@@ -59,7 +58,6 @@ class MonevaClassifier {
       'assets/model/moneva_classifier.tflite',
       options: options,
     );
-    cls._input = cls._interpreter.getInputTensor(0);
     return cls;
   }
 
