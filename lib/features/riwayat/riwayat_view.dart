@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
+import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatter.dart';
+import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/offline_strip.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/page_state_view.dart';
 import '../../core/widgets/skeleton.dart';
+import 'baris_transaksi.dart';
 import 'riwayat_controller.dart';
 
+/// L10 Riwayat (DESIGN.md bagian 6 L10): search, chip filter
+/// semua/masuk/keluar + kategori, daftar per hari (header lengket + total),
+/// 4 state, tap baris -> L11.
 class RiwayatView extends GetView<RiwayatController> {
   const RiwayatView({super.key});
 
@@ -19,28 +27,341 @@ class RiwayatView extends GetView<RiwayatController> {
 
     return Column(
       children: [
-        const PageHeader(judul: 'Riwayat'),
+        PageHeader(
+          judul: 'Riwayat',
+          trailing: IconButton(
+            onPressed: () => _bukaFilterKategori(context),
+            icon: const Icon(Icons.tune, size: 24),
+            tooltip: 'Filter kategori',
+          ),
+        ),
         Obx(
           () => connectivity.offline.value
               ? const OfflineStrip()
               : const SizedBox.shrink(),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: _BarisCari(controller: controller),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: _ChipFilter(controller: controller),
+        ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: PageStateView(
               controller: controller,
               loading: (_) => const SkeletonList(jumlah: 6),
-              kosong: (_) => const EmptyStateView(
+              kosong: (_) => EmptyStateView(
                 icon: Icons.receipt_long_outlined,
-                pesan: 'Belum ada riwayat',
-                sub: 'Transaksi yang kamu catat bakal muncul di sini.',
+                pesan: 'Belum ada transaksi',
+                sub: 'Catat pengeluaran pertama biar riwayatmu keisi.',
+                aksiLabel: 'Tambah',
+                onAksi: () =>
+                    Get.toNamed<dynamic>(AppRoutes.tambahTransaksi),
               ),
               error: (_) => ErrorStateView(onRetry: controller.muat),
+              siap: (_) => _DaftarHari(controller: controller),
             ),
           ),
         ),
       ],
     );
   }
+
+  /// Sheet pilih kategori (DESIGN 5.12) - grup bawaan lalu kategori kamu.
+  Future<void> _bukaFilterKategori(BuildContext context) async {
+    final teks = Theme.of(context).textTheme;
+    final dipilih = await showModalBottomSheet<int?>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        final style = Theme.of(ctx).textTheme;
+        final bawaan = controller.daftarKategori
+            .where((k) => (k['is_bawaan'] as num?) == 1)
+            .toList();
+        final kustom = controller.daftarKategori
+            .where((k) => (k['is_bawaan'] as num?) != 1)
+            .toList();
+
+        Widget baris(String label, int? id) {
+          final aktif = controller.kategoriFilter.value == id;
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(label, style: style.bodyMedium),
+            trailing: aktif
+                ? Icon(
+                    Icons.check,
+                    size: 20,
+                    color: Theme.of(ctx).colorScheme.primary,
+                  )
+                : null,
+            onTap: () => Navigator.of(ctx).pop(id),
+          );
+        }
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('Filter Kategori', style: teks.titleMedium),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(ctx).maybePop(),
+                      icon: const Icon(Icons.close, size: 24),
+                      tooltip: 'Tutup',
+                    ),
+                  ],
+                ),
+                baris('Semua kategori', -1),
+                for (final k in bawaan)
+                  baris(k['nama']! as String, (k['id'] as num?)?.toInt()),
+                if (kustom.isNotEmpty) ...[
+                  Text(
+                    'Kategori kamu',
+                    style: style.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  for (final k in kustom)
+                    baris(k['nama']! as String, (k['id'] as num?)?.toInt()),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (dipilih == null) return; // ditutup tanpa pilihan
+    controller.pilihKategoriFilter(dipilih == -1 ? null : dipilih);
+  }
+}
+
+/// Search bar (48, radius 12, latar surface, ikon kiri) - DESIGN L10 butir 2.
+class _BarisCari extends StatelessWidget {
+  const _BarisCari({required this.controller});
+
+  final RiwayatController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              key: const Key('field-cari'),
+              controller: controller.cari,
+              onChanged: controller.ubahKata,
+              style: teks.bodyMedium,
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                counterText: '',
+                hintText: 'Cari transaksi...',
+                hintStyle: teks.bodyMedium?.copyWith(
+                  color: AppColors.textDisabled,
+                ),
+              ),
+            ),
+          ),
+          Obx(() {
+            if (controller.kata.value.isEmpty) return const SizedBox.shrink();
+            return IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              onPressed: () {
+                controller.cari.clear();
+                controller.ubahKata('');
+              },
+              icon: const Icon(Icons.close, size: 18),
+              tooltip: 'Bersihkan',
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+/// Chip filter: Semua/Masuk/Keluar + chip kategori (DESIGN L10 butir 3,
+/// jenis chip sesuai kartu task T10).
+class _ChipFilter extends StatelessWidget {
+  const _ChipFilter({required this.controller});
+
+  final RiwayatController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      Widget jenis(String nilai, String label) => AppChip(
+        label: label,
+        variant: controller.jenisFilter.value == nilai
+            ? AppChipVariant.selected
+            : AppChipVariant.neutral,
+        onTap: () => controller.ubahJenis(nilai),
+      );
+
+      final idKategori = controller.kategoriFilter.value;
+      final labelKategori = idKategori == null
+          ? 'Semua kategori'
+          : controller.namaKategori(idKategori);
+
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          jenis('semua', 'Semua'),
+          jenis('masuk', 'Masuk'),
+          jenis('keluar', 'Keluar'),
+          AppChip(
+            label: labelKategori,
+            variant: idKategori == null
+                ? AppChipVariant.neutral
+                : AppChipVariant.selected,
+            icon: idKategori == null ? Icons.tune : null,
+            onTap: () => controller.pilihKategoriFilter(null),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+/// Daftar per hari: header lengket (SliverPersistentHeader pinned) + baris
+/// transaksi; total net hari itu di kanan label grup (L10 butir 6).
+class _DaftarHari extends StatelessWidget {
+  const _DaftarHari({required this.controller});
+
+  final RiwayatController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      if (controller.kosongKarenaFilter) {
+        return EmptyStateView(
+          icon: Icons.filter_alt_off_outlined,
+          pesan: 'Tidak ada transaksi yang cocok',
+          sub: 'Coba ubah kata kunci atau filternya.',
+          aksiLabel: 'Hapus filter',
+          onAksi: controller.bersihkanFilter,
+        );
+      }
+
+      final grup = controller.kelompok;
+
+      return CustomScrollView(
+        key: const Key('daftar-riwayat'),
+        slivers: [
+          for (final g in grup) ...[
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _DelegateGrup(label: g.label, total: g.total),
+            ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate((ctx, i) {
+                final b = g.baris[i];
+                return BarisTransaksi(
+                  baris: b,
+                  onTap: () => controller.bukaDetail(b['id']! as int),
+                );
+              }, childCount: g.baris.length),
+            ),
+          ],
+          // Padding bawah 80 (ketentuan layar utama) biar ga ketutup nav.
+          const SliverToBoxAdapter(child: SizedBox(height: 80)),
+        ],
+      );
+    });
+  }
+}
+
+class _DelegateGrup extends SliverPersistentHeaderDelegate {
+  const _DelegateGrup({required this.label, required this.total});
+
+  final String label;
+  final double total;
+
+  @override
+  double get minExtent => 32;
+
+  @override
+  double get maxExtent => 32;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final teks = Theme.of(context).textTheme;
+    final positif = total >= 0;
+    final tanda = positif ? '+' : '-';
+
+    return Container(
+      color: AppColors.background,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: teks.bodySmall?.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          Text(
+            '$tanda${formatRupiah(total.abs())}',
+            style: teks.bodySmall?.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: positif ? AppColors.success : AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _DelegateGrup old) =>
+      old.label != label || old.total != total;
 }

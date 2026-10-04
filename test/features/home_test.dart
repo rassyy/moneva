@@ -468,7 +468,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump();
 
-      expect(find.text('Belum ada riwayat'), findsOneWidget);
+      expect(find.text('Belum ada transaksi'), findsOneWidget);
       expect(
         find.byType(FloatingActionButton),
         findsNothing,

@@ -17,6 +17,8 @@ import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
 import '../../features/shell/shell_binding.dart';
 import '../../features/shell/shell_view.dart';
+import '../../features/transaksi/detail_transaksi_controller.dart';
+import '../../features/transaksi/detail_transaksi_view.dart';
 import '../../features/transaksi/tambah_transaksi_controller.dart';
 import '../../features/transaksi/tambah_transaksi_view.dart';
 import 'app_routes.dart';
@@ -85,6 +87,15 @@ final List<GetPage<dynamic>> appPages = [
     page: () => const TambahTransaksiView(),
     binding: TambahTransaksiBinding(),
     transition: Transition.downToUp,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+  // L11 detail/edit/hapus - masuk dari baris L10 (T10).
+  GetPage(
+    name: AppRoutes.detailTransaksi,
+    page: () => const DetailTransaksiView(),
+    binding: DetailTransaksiBinding(),
+    transition: Transition.rightToLeft,
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),

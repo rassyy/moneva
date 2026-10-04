@@ -85,7 +85,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Belum ada riwayat'), findsOneWidget);
+    expect(find.text('Belum ada transaksi'), findsOneWidget);
     expect(
       find.text('Belum ada transaksi. Mulai catat yang pertama.'),
       findsNothing,
