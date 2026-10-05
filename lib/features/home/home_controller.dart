@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/date/sekarang.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/state/badge_bell_controller.dart';
 import '../../core/state/page_state_controller.dart';
@@ -40,7 +41,7 @@ class HomeController extends PageStateController {
   double harusTerima = 0;
   double harusBayar = 0;
 
-  PeriodeBulan periode = PeriodeBulan.dari(DateTime.now());
+  PeriodeBulan periode = PeriodeBulan.dari(sekarang());
 
   /// Label profil L07 (DESIGN L08 butir 3, label internal bukan label klaster).
   static const String profil = 'Seimbang';
@@ -53,7 +54,7 @@ class HomeController extends PageStateController {
 
   Future<void> _siapkanWaktu() async {
     await initializeDateFormatting('id_ID');
-    final now = DateTime.now();
+    final now = sekarang();
     final jam = now.hour;
     sapaan.value = jam < 11
         ? 'Pagi'
@@ -82,7 +83,7 @@ class HomeController extends PageStateController {
     // jadi tetap benar walau L08 sedang kosong (tidak ada transaksi).
     await badge.muatBadge();
 
-    periode = PeriodeBulan.dari(DateTime.now());
+    periode = PeriodeBulan.dari(sekarang());
     final semua = await db.transaksiDao.byUser(userId);
     if (semua.isEmpty) {
       _kosongkan();

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
+import '../../core/date/sekarang.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
@@ -658,7 +659,7 @@ class _BarisTerakhir extends StatelessWidget {
 String labelHari(String tanggalIso) {
   final t = DateTime.tryParse(tanggalIso);
   if (t == null) return '';
-  final now = DateTime.now();
+  final now = sekarang();
   final hariIni = DateTime(now.year, now.month, now.day);
   final beda = hariIni.difference(DateTime(t.year, t.month, t.day)).inDays;
   if (beda <= 0) return 'Hari ini';

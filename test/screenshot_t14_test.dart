@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 import 'package:moneva/core/bindings/app_binding.dart';
+import 'package:moneva/core/date/sekarang.dart';
 import 'package:moneva/core/routes/app_pages.dart';
 import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/theme/app_theme.dart';
@@ -19,6 +20,10 @@ import 'package:moneva/features/peringatan/peringatan_view.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 late DbHelper helper;
+
+/// Jam tetap buat test yang memanggil [kunciTanggal] - Senin pagi, periode
+/// Oktober 2026 (senada sama test L12/L14 yang memakai 'Oktober 2026').
+final DateTime _tanggalTetap = DateTime(2026, 10, 5, 9, 15);
 
 Future<void> _pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(500, 1100);
@@ -117,20 +122,23 @@ void main() {
     );
   });
 
-  testWidgets('L08 badge lonceng', (tester) async {
+testWidgets('L08 badge lonceng', (tester) async {
     _abaikanMissingPlugin();
+    // Sapaan + tanggal L08 dihitung dari [sekarang]
+    // (lib/core/date/sekarang.dart), jadi provider-nya yang dikunci - bukan
+    // string hasil render. Kalau view masih baca DateTime.now() langsung,
+    // golden ini flaky lagi.
+    kunciTanggal(_tanggalTetap);
+    addTearDown(lepasKunciTanggal);
     await _isiTigaPeringatan();
 
     await _pumpApp(tester);
     await _tungguMuat(tester);
 
-    // Sapaan + tanggal L08 dihitung dari jam nyata (HomeController
-    // _siapkanWaktu), jadi dipatok di sini biar golden stabil kapan pun tes
-    // dijalankan.
     final home = Get.find<HomeController>();
-    home.sapaan.value = 'Pagi';
-    home.tanggal.value = 'Senin, 5 Oktober';
-    await tester.pump();
+    expect(home.sapaan.value, 'Pagi');
+    expect(home.tanggal.value, 'Senin, 5 Oktober');
+    expect(home.periode.kunci, '2026-10');
 
     expect(find.byKey(const Key('badge-lonceng')), findsOneWidget);
 
