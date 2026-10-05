@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/state/badge_bell_controller.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../data/database/db_helper.dart';
 import '../shell/shell_controller.dart';
@@ -16,7 +17,10 @@ class HomeController extends PageStateController {
   final sapaan = 'Pagi'.obs;
   final tanggal = ''.obs;
   final namaUser = 'Rasya'.obs;
-  final jumlahBelumDibaca = 0.obs;
+
+  /// Badge lonceng L08 + L13 (DESIGN 5.11). Sumber tunggal di
+  /// [BadgeBellController]; HomeController cuma mengisi ulang saat muat.
+  BadgeBellController get badge => Get.find<BadgeBellController>();
 
   /// Ringkasan bulan berjalan (terisi kalau status siap).
   RingkasBulan ringkas = RingkasBulan.kosong;
@@ -72,6 +76,10 @@ class HomeController extends PageStateController {
     final nama = user['nama'] as String?;
     if (nama != null && nama.isNotEmpty) namaUser.value = nama;
 
+    // Badge lonceng dihitung dari t_peringatan, terpisah dari transaksi -
+    // jadi tetap benar walau L08 sedang kosong (tidak ada transaksi).
+    await badge.muatBadge();
+
     periode = PeriodeBulan.dari(DateTime.now());
     final semua = await db.transaksiDao.byUser(userId);
     if (semua.isEmpty) {
@@ -101,7 +109,6 @@ class HomeController extends PageStateController {
     terakhir = const [];
     peringatan = null;
     sisaAnggaranPeringatan = null;
-    jumlahBelumDibaca.value = 0;
     harusTerima = 0;
     harusBayar = 0;
   }
@@ -116,7 +123,6 @@ class HomeController extends PageStateController {
     sisaAnggaranPeringatan = null;
 
     final rows = await db.peringatanDao.belumDibaca(userId);
-    jumlahBelumDibaca.value = rows.length;
     if (rows.isEmpty) return;
 
     var teratas = rows.first;
@@ -169,13 +175,8 @@ class HomeController extends PageStateController {
   /// Strip alert "Lihat" -> tab Anggaran (DESIGN 2.3).
   void keAnggaran() => Get.find<ShellController>().pindah(2);
 
-  /// Lonceng -> L15 Daftar Peringatan (T14).
-  void kePeringatan() => Get.snackbar(
-    'Belum dibuat',
-    'Daftar peringatan menyusul di T14.',
-    snackPosition: SnackPosition.BOTTOM,
-    duration: const Duration(milliseconds: 1500),
-  );
+  /// Lonceng L08 -> L15 Daftar Peringatan (T14).
+  void kePeringatan() => Get.toNamed<dynamic>(AppRoutes.peringatan);
 
   /// Kartu hutang -> L16 (T15).
   void keHutang() => Get.snackbar(

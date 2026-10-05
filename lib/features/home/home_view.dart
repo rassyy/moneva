@@ -8,6 +8,7 @@ import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/bell_badge_button.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/offline_strip.dart';
@@ -119,6 +120,8 @@ class _SkeletonBeranda extends StatelessWidget {
   }
 }
 
+/// Header L08 butir 1: lonceng 24 + badge jumlah belum dibaca (DESIGN 5.11).
+/// Sumber badge satu dengan L13 dan L15 ([BadgeBellController]).
 class _Lonceng extends StatelessWidget {
   const _Lonceng({required this.controller});
 
@@ -126,43 +129,7 @@ class _Lonceng extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final jumlah = controller.jumlahBelumDibaca.value;
-
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          IconButton(
-            onPressed: controller.kePeringatan,
-            icon: const Icon(Icons.notifications_outlined, size: 24),
-            tooltip: 'Peringatan',
-            padding: EdgeInsets.zero,
-          ),
-          if (jumlah > 0)
-            Positioned(
-              right: 4,
-              top: 4,
-              child: Container(
-                width: 16,
-                height: 16,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.danger,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  jumlah > 99 ? '99' : '$jumlah',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      );
-    });
+    return BellBadgeButton(onTap: controller.kePeringatan);
   }
 }
 

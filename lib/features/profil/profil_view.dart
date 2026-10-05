@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/bell_badge_button.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/konfirmasi_dialog.dart';
@@ -30,7 +31,12 @@ class ProfilView extends GetView<ProfilController> {
 
     return Column(
       children: [
-        const PageHeader(judul: 'Profil'),
+        // Lonceng + badge jumlah peringatan belum dibaca (DESIGN 5.11), sumber
+        // sama dengan L08 dan L15 (BadgeBellController).
+        PageHeader(
+          judul: 'Profil',
+          trailing: BellBadgeButton(onTap: controller.kePeringatan),
+        ),
         Obx(
           () => connectivity.offline.value
               ? const OfflineStrip()
