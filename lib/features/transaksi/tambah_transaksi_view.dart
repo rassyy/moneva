@@ -534,10 +534,15 @@ class _GridKategori extends StatelessWidget {
     }
 
     return Obx(() {
-      final bawaan = controller.daftarKategori
+      // is_hidden = 1 tidak muncul di picker (DESIGN L18 butir 2), tapi
+      // transaksi lama tetap pakai kategori itu.
+      final tampil = controller.daftarKategori
+          .where((k) => (k['is_hidden'] as num?) != 1)
+          .toList();
+      final bawaan = tampil
           .where((k) => (k['is_bawaan'] as num?) == 1)
           .toList();
-      final kustom = controller.daftarKategori
+      final kustom = tampil
           .where((k) => (k['is_bawaan'] as num?) != 1)
           .toList();
 

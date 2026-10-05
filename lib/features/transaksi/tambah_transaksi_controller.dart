@@ -9,20 +9,19 @@ import '../../core/utils/formatter.dart';
 import '../../data/database/db_helper.dart';
 import '../anggaran/anggaran_controller.dart';
 import '../home/home_controller.dart';
+import '../kategori/kategori_model.dart';
 import '../riwayat/riwayat_controller.dart';
 import 'detail_transaksi_controller.dart';
 
 /// t_kategori.kata_kunci dipisah koma -> kategori_id -> daftar kata lowercase
 /// (kontrak customKeywordMap AiService - PRD bagian 8).
+///
+/// Pemecahan koma + lowercase + rapikan spasi dipakai helper L18
+/// ([pecahKataKunci]) supaya tempat simpan dan tempat baca konsisten.
 Map<String, List<String>> petaKataKunci(List<Map<String, Object?>> kategori) {
   final peta = <String, List<String>>{};
   for (final k in kategori) {
-    final mentah = (k['kata_kunci'] as String?) ?? '';
-    final kata = mentah
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final kata = pecahKataKunci((k['kata_kunci'] as String?) ?? '');
     if (kata.isNotEmpty) peta['${k['id']}'] = kata;
   }
   return peta;

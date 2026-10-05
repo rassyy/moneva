@@ -120,7 +120,11 @@ class ProfilController extends PageStateController {
   /// Lonceng header L13 -> L15 Daftar Peringatan (T14).
   void kePeringatan() => Get.toNamed<dynamic>(AppRoutes.peringatan);
 
-  void keKategori() => _belum('T16');
+  /// Butir 4: Kelola Kategori -> L18 (T16).
+  void keKategori() => Get.toNamed<dynamic>(AppRoutes.kelolaKategori);
+
+  /// L17 Cara Kerja AI (T17) - juga dibuka dari info kecil di bawah label
+  /// "AI: {kategori}" di L09.
   void keCaraAi() => _belum('T17');
 
   void _belum(String tugas) {

@@ -21,6 +21,8 @@ import '../../features/onboarding/pilih_tema_controller.dart';
 import '../../features/onboarding/splash_controller.dart';
 import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
+import '../../features/kategori/kategori_controller.dart';
+import '../../features/kategori/kategori_view.dart';
 import '../../features/shell/shell_binding.dart';
 import '../../features/shell/shell_view.dart';
 import '../../features/transaksi/detail_transaksi_controller.dart';
@@ -132,6 +134,15 @@ final List<GetPage<dynamic>> appPages = [
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
+  // L18 Kelola Kategori - masuk dari L13 "Kelola Kategori" (T16).
+  GetPage(
+    name: AppRoutes.kelolaKategori,
+    page: () => const KategoriView(),
+    binding: KategoriBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
 ];
 
 class DompetBinding extends Bindings {
@@ -152,5 +163,12 @@ class HutangBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<HutangController>(() => HutangController());
+  }
+}
+
+class KategoriBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<KategoriController>(() => KategoriController());
   }
 }
