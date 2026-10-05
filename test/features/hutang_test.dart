@@ -20,6 +20,7 @@ import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/state/badge_bell_controller.dart';
 import 'package:moneva/core/state/page_state_controller.dart';
 import 'package:moneva/core/theme/app_theme.dart';
+import 'package:moneva/core/utils/validasi.dart';
 import 'package:moneva/core/widgets/main_bottom_nav.dart';
 import 'package:moneva/core/widgets/offline_strip.dart';
 import 'package:moneva/core/widgets/skeleton.dart';
@@ -375,6 +376,44 @@ void main() {
       expect(
         validasiHutang(nama: 'Rani', nominal: 1000, jatuhTempo: jatuh),
         isNull,
+      );
+    });
+
+    test('T19: nama pihak maks 20 karakter (termasuk batasnya)', () {
+      final jatuh = DateTime(2026, 10, 10);
+
+      expect(validasiHutang(nama: 'a' * 20, nominal: 1000, jatuhTempo: jatuh),
+          isNull, reason: 'tepat 20 sah');
+      expect(
+        validasiHutang(nama: 'a' * 21, nominal: 1000, jatuhTempo: jatuh),
+        'Nama pihak maksimal 20 karakter',
+      );
+    });
+
+    test('T19: nominal batas atas 2 miliar (termasuk batasnya)', () {
+      final jatuh = DateTime(2026, 10, 10);
+
+      expect(validasiHutang(nama: 'Rani', nominal: kMaksNominal, jatuhTempo: jatuh),
+          isNull, reason: 'tepat 2 miliar sah');
+      expect(
+        validasiHutang(
+          nama: 'Rani',
+          nominal: kMaksNominal + 1,
+          jatuhTempo: jatuh,
+        ),
+        'Nominal maksimal Rp 2 miliar',
+      );
+    });
+
+    test('T19: jatuh tempo boleh di masa depan (rencana, bukan kejadian)', () {
+      expect(
+        validasiHutang(
+          nama: 'Rani',
+          nominal: 1000,
+          jatuhTempo: DateTime(2030, 1, 1),
+        ),
+        isNull,
+        reason: 'jatuh tempo memang rencana di masa depan',
       );
     });
   });

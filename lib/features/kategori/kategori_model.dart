@@ -154,7 +154,7 @@ String? validasiNamaKategori(
   return null;
 }
 
-/// Validasi daftar kata kunci kategori custom (DESIGN L18 butir 4).
+/// Validasi daftar kata kunci kategori custom (DESIGN L18 butir 4 + T19).
 String? validasiKataKunci(List<String> kata) {
   if (kata.isEmpty) return 'Minimal 1 kata kunci';
   if (kata.length > maksKataKunci) {

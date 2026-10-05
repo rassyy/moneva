@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/locale/locale_controller.dart';
+import '../../core/date/sekarang.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
@@ -171,6 +172,22 @@ class _Form extends StatelessWidget {
             ),
           ],
         ),
+        // Error tanggal inline (T19) - ruang 16px selalu dialokasikan biar
+        // layout tidak melompat saat pesan muncul (DESIGN 5.2).
+        SizedBox(
+          height: 16,
+          child: Obx(() {
+            final error = controller.errorTanggal.value;
+            if (error == null) return const SizedBox.shrink();
+            return Text(
+              error,
+              style: teks.bodySmall?.copyWith(
+                fontSize: 12,
+                color: AppColors.danger,
+              ),
+            );
+          }),
+        ),
         const SizedBox(height: 8),
         SizedBox(
           height: 16,
@@ -200,20 +217,28 @@ class _Form extends StatelessWidget {
   }
 
   String _labelTanggal(DateTime t) {
-    final now = DateTime.now();
+    final now = sekarang();
     final sama = t.year == now.year && t.month == now.month && t.day == now.day;
     final pendek = tanggalPendek(isoTanpaZona(t));
     return sama ? 'Hari ini, $pendek' : pendek;
   }
 
+  /// Tanggal transaksi tidak boleh masa depan (T19) - jadi batas atas picker
+  /// adalah hari ini, bukan tahun 2100. Menu retak maksimum 5 tahun ke bawah
+  /// supaya user tetap bisa koreksi tanggal salah input.
   Future<void> _pilihTanggal(BuildContext context) async {
+    final now = sekarang();
     final hasil = await showDatePicker(
       context: context,
       initialDate: controller.tanggal.value,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year, now.month, now.day),
+      helpText: 'Tanggal transaksi',
     );
-    if (hasil != null) controller.tanggal.value = hasil;
+    if (hasil != null) {
+      controller.tanggal.value = hasil;
+      controller.errorTanggal.value = null;
+    }
   }
 
   Future<void> _pilihDompet(BuildContext context) async {

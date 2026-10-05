@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/utils/password_hash.dart';
+import '../../core/utils/validasi.dart';
 import '../../data/database/db_helper.dart';
 
 /// Aksi yang sedang diproses - dipakai buat state loading per tombol.
@@ -40,30 +41,13 @@ class LoginController extends GetxController {
 
   void toggleLihatSandi() => lihatSandi.toggle();
 
+  /// Validasi L02 (T19): email wajib + format benar, kata sandi wajib + minimal
+  /// 6 karakter. Semua aturan dari core/utils/validasi.dart, pesan inline di
+  /// bawah field (DESIGN L02 state error + 5.2).
   bool _validasi() {
-    errorEmail.value = null;
-    errorSandi.value = null;
-
-    final mail = email.text.trim();
-    final pass = sandi.text;
-    var lolos = true;
-
-    if (mail.isEmpty) {
-      errorEmail.value = 'Email wajib diisi';
-      lolos = false;
-    } else if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(mail)) {
-      errorEmail.value = 'Format email belum benar';
-      lolos = false;
-    }
-
-    if (pass.isEmpty) {
-      errorSandi.value = 'Kata sandi wajib diisi';
-      lolos = false;
-    } else if (pass.length < 6) {
-      errorSandi.value = 'Minimal 6 karakter';
-      lolos = false;
-    }
-    return lolos;
+    errorEmail.value = validasiEmail(email.text, wajib: true);
+    errorSandi.value = validasiSandi(sandi.text, wajib: true);
+    return errorEmail.value == null && errorSandi.value == null;
   }
 
   Future<void> submit() =>

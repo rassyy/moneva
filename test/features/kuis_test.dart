@@ -138,6 +138,41 @@ void main() {
       expect(kodeTersimpan, {'Q1', 'Q2', 'Q4', 'Q5', 'Q7', 'Q8'});
     });
 
+    test('T19: nominal kuis punya batas atas 2 miliar', () async {
+      final userId = await helper.userDao.tamu();
+      await helper.userDao.simpanStatus(userId, 'mahasiswa');
+
+      final c = Get.put(KuisController());
+      await tungguSiap(c);
+      expect(c.kode.value, 'Q1');
+
+      c.nominalCtrl.text = '2000000000';
+      expect(c.errorNominal, isNull, reason: 'tepat 2 miliar sah');
+
+      c.nominalCtrl.text = '2000000001';
+      expect(c.errorNominal, 'Nominal maksimal Rp 2 miliar');
+      expect(c.bisaLanjut, isFalse, reason: 'nilai kelewat besar tidak boleh lanjut');
+
+      // Tidak sampai DB - ditolak di form.
+      final tersimpan = await helper.jawabanKuisDao.byUser(userId);
+      expect(tersimpan, isEmpty);
+    });
+
+    test('T19: Q11 boleh 0 tapi tetap punya batas atas', () async {
+      await helper.userDao.tamu();
+      final c = Get.put(KuisController());
+      await tungguSiap(c);
+
+      c.kode.value = 'Q11';
+      c.nominalCtrl.text = '0';
+      expect(c.errorNominal, isNull, reason: 'target nabung boleh nol');
+      expect(c.bisaLanjut, isTrue);
+
+      c.nominalCtrl.text = '2000000001';
+      expect(c.errorNominal, 'Nominal maksimal Rp 2 miliar');
+      expect(c.bisaLanjut, isFalse);
+    });
+
     test('Q5: "Ga ada" melepas pilihan lain, sebaliknya juga', () async {
       await helper.userDao.tamu();
       final c = Get.put(KuisController());

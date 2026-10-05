@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/utils/formatter.dart';
+import '../../core/utils/validasi.dart';
 import '../../data/database/db_helper.dart';
 import 'kuis_pertanyaan.dart';
 
@@ -121,12 +122,25 @@ class KuisController extends PageStateController {
   double get nilaiNominal => bacaNominal(nominalCtrl.text).toDouble();
 
   /// Pesan di bawah field nominal (kosong kalau belum diketik apa pun).
+  ///
+  /// T19: batas atas 2 miliar juga berlaku di sini - t_jawaban_kuis
+  /// .jawaban_nominal kolom REAL dan nilainya jadi dasar hitungan alokasi L07,
+  /// jadi angka kelewat besar di tahap awal akan merusak seluruh rencana.
+  /// Pesan "Minimal Rp 1" tetap dipakai untuk kasus <= 0 karena itu kalimat
+  /// yang dikunci DESIGN L04.
   String? get errorNominal {
     nominalBaru.value; // dependensi Obx
     final teks = nominalCtrl.text.trim();
     if (teks.isEmpty || aktif == null) return null;
-    if (nilaiNominal <= 0 && !aktif!.bolehNol) return 'Minimal Rp 1';
-    return null;
+
+    final nilai = nilaiNominal;
+    if (!aktif!.bolehNol && nilai <= 0) return 'Minimal Rp 1';
+
+    return validasiNominal(
+      nilai,
+      wajib: false,
+      bolehNol: aktif!.bolehNol,
+    );
   }
 
   bool get bisaLanjut {

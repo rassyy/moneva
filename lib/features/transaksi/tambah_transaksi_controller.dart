@@ -4,15 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../ai/ai_service.dart';
+import '../../core/date/sekarang.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/utils/formatter.dart';
+import '../../core/utils/validasi.dart';
 import '../../data/database/db_helper.dart';
 import '../anggaran/anggaran_controller.dart';
 import '../home/home_controller.dart';
 import '../kategori/kategori_model.dart';
 import '../riwayat/riwayat_controller.dart';
 import 'detail_transaksi_controller.dart';
+
+/// Batas panjang deskripsi transaksi (T19). Pendek biar kartu L08 "Terakhir"
+/// tidak terpotong - DESIGN L08 butir 7 menampilkan deskripsi 9px satu baris.
+const int kMaksDeskripsi = 60;
 
 /// t_kategori.kata_kunci dipisah koma -> kategori_id -> daftar kata lowercase
 /// (kontrak customKeywordMap AiService - PRD bagian 8).
@@ -36,7 +42,7 @@ class TambahTransaksiController extends PageStateController {
   final deskripsi = TextEditingController();
 
   final jenis = 'keluar'.obs; // 'keluar' | 'masuk'
-  final tanggal = DateTime.now().obs;
+  final tanggal = sekarang().obs;
   final kategoriId = RxnInt();
   final dompetId = RxnInt();
 
@@ -47,6 +53,7 @@ class TambahTransaksiController extends PageStateController {
   final errorNominal = RxnString();
   final errorDeskripsi = RxnString();
   final errorKategori = RxnString();
+  final errorTanggal = RxnString();
   final errorSimpan = RxnString();
 
   /// Chip prediksi kategori AI (L09 butir 5).
@@ -227,25 +234,50 @@ class TambahTransaksiController extends PageStateController {
     confidence = null;
   }
 
+  /// Validasi form (T19 - semua aturan dari core/utils/validasi.dart).
+  /// Tiap pesan tampil INLINE di bawah field, bukan snackbar (DESIGN 5.2).
   bool validasi() {
     errorNominal.value = null;
     errorDeskripsi.value = null;
     errorKategori.value = null;
+    errorTanggal.value = null;
     errorSimpan.value = null;
 
     var lolos = true;
-    if (bacaNominal(nominal.text) <= 0) {
-      errorNominal.value = 'Nominal harus lebih dari 0';
+
+    final eNominal = validasiNominal(bacaNominal(nominal.text).toDouble());
+    if (eNominal != null) {
+      errorNominal.value = eNominal;
       lolos = false;
     }
-    if (deskripsi.text.trim().isEmpty) {
-      errorDeskripsi.value = 'Deskripsi wajib diisi';
+
+    final eDeskripsi = validasiNama(
+      deskripsi.text,
+      maks: kMaksDeskripsi,
+      noun: 'Deskripsi',
+    );
+    if (eDeskripsi != null) {
+      errorDeskripsi.value = eDeskripsi;
       lolos = false;
     }
+
     if (kategoriId.value == null) {
       errorKategori.value = 'Kategori wajib dipilih';
       lolos = false;
     }
+
+    // Transaksi adalah kejadian yang sudah terjadi - tanggal besok tidak masuk
+    // akal (T19).
+    final eTanggal = validasiTanggal(
+      tanggal.value,
+      wajib: true,
+      sekarang: sekarang(),
+    );
+    if (eTanggal != null) {
+      errorTanggal.value = eTanggal;
+      lolos = false;
+    }
+
     return lolos;
   }
 

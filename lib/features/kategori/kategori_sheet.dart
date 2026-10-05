@@ -179,7 +179,9 @@ class _KategoriSheetState extends State<KategoriSheet> {
                 label: 'Nama kategori',
                 hint: 'Misal: Kopi',
                 controller: _nama,
-                maxLenght: maksPanjangNamaKategori,
+                // Batas 20 karakter ditegakkan lewat validasi + pesan inline,
+                // bukan maxLength - maxLength memotong diam-diam sehingga user
+                // tidak pernah tahu kenapa namanya kepotong (T19).
                 onChanged: (_) => setState(() => _error = null),
               ),
               const SizedBox(height: 8),

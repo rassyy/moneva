@@ -4,12 +4,16 @@
 // Sisa = nominal - dibayar. Kartu ringkasan L16 = total sisa tab aktif.
 
 import '../../core/utils/formatter.dart';
+import '../../core/utils/validasi.dart';
 
 const String arahHutang = 'hutang';
 const String arahPiutang = 'piutang';
 
 const String statusBerjalan = 'berjalan';
 const String statusLunas = 'lunas';
+
+/// Batas panjang nama pihak (T19, sama dengan batas nama dompet/kategori).
+const int maksPanjangNamaPihak = 20;
 
 // Sisa tagihan dalam hitungan hari terhadap jatuh tempo (DESIGN L16 butir 4):
 // - lebih dari 3 hari : chip netral, cuma tanggal
@@ -182,15 +186,21 @@ List<BarisHutang> urutBaris(List<BarisHutang> masuk, {DateTime? sekarang}) {
   return salinan;
 }
 
-/// Validasi input (kartu task T15): nama pihak wajib, nominal > 0,
-/// tanggal jatuh tempo wajib.
+/// Validasi input (T19): nama pihak wajib + maks 20 karakter, nominal > 0
+/// dan maksimal 2 miliar, tanggal jatuh tempo wajib.
+///
+/// Batas atas nominal sengaja ikut: t_hutang_piutang.nominal kolom REAL,
+/// dan angka 2 miliar aman di sana (lihat test/core/validasi_test.dart).
 String? validasiHutang({
   required String nama,
   required double nominal,
   required DateTime? jatuhTempo,
 }) {
-  if (nama.trim().isEmpty) return 'Nama pihak wajib diisi';
-  if (nominal <= 0) return 'Nominal harus lebih dari 0';
-  if (jatuhTempo == null) return 'Tanggal jatuh tempo wajib diisi';
-  return null;
+  final eNama = validasiNama(nama, maks: maksPanjangNamaPihak, noun: 'Nama pihak');
+  if (eNama != null) return eNama;
+
+  final eNominal = validasiNominal(nominal);
+  if (eNominal != null) return eNominal;
+
+  return validasiJatuhTempo(jatuhTempo);
 }
