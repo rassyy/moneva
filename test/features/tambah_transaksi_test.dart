@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 import 'package:moneva/ai/ai_service.dart';
 import 'package:moneva/core/bindings/app_binding.dart';
 import 'package:moneva/core/connectivity/connectivity_controller.dart';
+import 'package:moneva/core/date/sekarang.dart';
 import 'package:moneva/core/routes/app_pages.dart';
 import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/state/page_state_controller.dart';
@@ -121,6 +122,62 @@ void main() {
       expect(c.nominal.text, '0');
       expect(c.validasi(), isFalse);
       expect(c.errorNominal.value, 'Nominal harus lebih dari 0');
+
+      c.onClose();
+    });
+
+    test('T19: batas atas nominal 2 miliar diteolak inline', () {
+      final c = TambahTransaksiController();
+      c.deskripsi.text = 'nasi padang';
+      c.pilihKategori(1);
+
+      c.ubahNominal('2000000000');
+      expect(c.validasi(), isTrue, reason: 'tepat 2 miliar sah');
+
+      c.ubahNominal('2000000001');
+      expect(c.validasi(), isFalse);
+      expect(c.errorNominal.value, 'Nominal maksimal Rp 2 miliar');
+
+      c.ubahNominal('99999999999');
+      expect(c.validasi(), isFalse, reason: 'jauh di atas batas tetap ditolak');
+      expect(c.errorNominal.value, 'Nominal maksimal Rp 2 miliar');
+
+      c.onClose();
+    });
+
+    test('T19: deskripsi terlalu panjang ditolak (batas 60)', () {
+      final c = TambahTransaksiController();
+      c.ubahNominal('15000');
+      c.pilihKategori(1);
+
+      c.deskripsi.text = 'a' * 60;
+      expect(c.validasi(), isTrue, reason: 'tepat 60 karakter sah');
+
+      c.deskripsi.text = 'a' * 61;
+      expect(c.validasi(), isFalse);
+      expect(c.errorDeskripsi.value, 'Deskripsi maksimal 60 karakter');
+
+      c.onClose();
+    });
+
+    test('T19: tanggal masa depan ditolak, hari ini sah', () {
+      kunciTanggal(DateTime(2026, 10, 5, 14, 0));
+      addTearDown(lepasKunciTanggal);
+
+      final c = TambahTransaksiController();
+      c.ubahNominal('15000');
+      c.deskripsi.text = 'nasi padang';
+      c.pilihKategori(1);
+
+      c.tanggal.value = DateTime(2026, 10, 5, 23, 0);
+      expect(c.validasi(), isTrue, reason: 'nanti malam ini masih hari ini');
+
+      c.tanggal.value = DateTime(2026, 10, 6);
+      expect(c.validasi(), isFalse);
+      expect(c.errorTanggal.value, 'Tanggal tidak boleh di masa depan');
+
+      c.tanggal.value = DateTime(2026, 10, 4);
+      expect(c.validasi(), isTrue, reason: 'kemarin sah');
 
       c.onClose();
     });

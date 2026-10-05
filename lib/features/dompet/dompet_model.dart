@@ -3,6 +3,8 @@
 // Saldo dompet = saldo_awal + (transaksi masuk - transaksi keluar) pada dompet
 // itu. Kartu ringkasan "Total semua dompet" = jumlah saldo seluruh dompet.
 
+import '../../core/utils/validasi.dart';
+
 /// Batas nama dompet (DESIGN L14 butir 4: maks 20 karakter).
 const int maksPanjangNamaDompet = 20;
 
@@ -103,6 +105,7 @@ String alasanTidakBisaHapus({required int jumlahDompet}) => jumlahDompet <= 1
     : 'Dompet ini bisa dihapus';
 
 /// Validasi nama dompet: wajib diisi dan maksimal 20 karakter (DESIGN L14 butir 4).
+/// Memakai aturan yang sama dengan semua form (T19).
 String? validasiNamaDompet(String nama) {
   final bersih = nama.trim();
   if (bersih.isEmpty) return 'Nama dompet wajib diisi';
@@ -112,8 +115,11 @@ String? validasiNamaDompet(String nama) {
   return null;
 }
 
-/// Validasi saldo awal: tidak boleh negatif (kartu task T13).
-String? validasiSaldoAwal(double nilai) {
-  if (nilai.isNaN || nilai < 0) return 'Saldo awal tidak boleh minus';
-  return null;
-}
+/// Validasi saldo awal (T19): boleh 0, tidak boleh minus, maksimal 2 miliar.
+/// Memakai aturan nominal yang sama dengan transaksi/anggaran.
+String? validasiSaldoAwal(double nilai) => validasiNominal(
+      nilai,
+      label: 'Saldo awal',
+      wajib: false,
+      bolehNol: true,
+    );

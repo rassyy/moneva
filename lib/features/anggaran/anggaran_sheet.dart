@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatter.dart';
+import '../../core/utils/validasi.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
@@ -61,31 +62,37 @@ class _AnggaranSheetState extends State<AnggaranSheet> {
     setState(() => _error = null);
   }
 
+  /// Stepper +/-10.000 tidak boleh melewati batas 2 miliar (T19) - jadi
+  /// tombol + diam sendiri di batas, bukan memaksa user salah ketik.
   void _step(int delta) {
-    final angka = bacaNominal(_nominal.text) + delta;
-    _nominal.text = formatRibuan(angka < 0 ? 0 : angka);
+    final angka = (bacaNominal(_nominal.text) + delta)
+        .clamp(0, kMaksNominal.round())
+        .toInt();
+    _nominal.text = formatRibuan(angka);
     setState(() => _error = null);
   }
 
   Future<void> _simpan() async {
     if (_salin) return;
     final kategori = _kategoriId;
-    final batas = bacaNominal(_nominal.text);
+    final batas = bacaNominal(_nominal.text).toDouble();
 
-    // Validasi: kategori wajib + nominal > 0 (kartu task T11).
+    // Validasi (T19): kategori wajib + batas > 0, maks 2 miliar.
+    // Pesan inline di bawah field, bukan snackbar (DESIGN 5.2).
     if (kategori == null || kategori <= 0) {
       setState(() => _error = 'Kategori wajib dipilih');
       return;
     }
-    if (batas <= 0) {
-      setState(() => _error = 'Batas harus lebih dari 0');
+    final eBatas = validasiNominal(batas, label: 'Batas');
+    if (eBatas != null) {
+      setState(() => _error = eBatas);
       return;
     }
 
     setState(() => _salin = true);
     final ok = await widget.controller.simpanBatas(
       kategoriId: kategori,
-      batas: batas.toDouble(),
+      batas: batas,
     );
     if (!mounted) return;
     setState(() => _salin = false);

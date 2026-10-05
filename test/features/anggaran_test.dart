@@ -920,6 +920,55 @@ void main() {
       expect(barisMakanan.first['level'], levelBahaya);
     });
 
+    testWidgets('T19: sheet batas - pesan inline, batas atas 2 miliar',
+        (tester) async {
+      await _isiDataContoh();
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaTabAnggaran(tester);
+
+      await tester.tap(_kartuKategori(tester, 'Makanan & Minuman'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // 0 ditolak, pesan inline di bawah field (bukan snackbar).
+      await tester.enterText(find.byKey(const Key('field-batas')), '0');
+      await tester.pump();
+      await tester.tap(find.text('Simpan'));
+      await tester.pump();
+      expect(find.text('Batas harus lebih dari 0'), findsOneWidget);
+
+      // Tepat 2 miliar sah.
+      await tester.enterText(find.byKey(const Key('field-batas')), '2000000000');
+      await tester.pump();
+      await tester.tap(find.text('Simpan'));
+      await tester.pump();
+      await _tungguMuat(tester);
+      await _tutupToast(tester);
+
+      final c = Get.find<AnggaranController>();
+      final makanan = c.ringkas.baris.firstWhere((b) => b.kategoriId == 1);
+      expect(makanan.batas, 2000000000);
+
+      // 1 rupiah di atas batas ditolak, dan batas lama tidak berubah.
+      await tester.tap(_kartuKategori(tester, 'Makanan & Minuman'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await tester.enterText(find.byKey(const Key('field-batas')), '2000000001');
+      await tester.pump();
+      await tester.tap(find.text('Simpan'));
+      await tester.pump();
+      expect(find.text('Batas maksimal Rp 2 miliar'), findsOneWidget);
+
+      await Get.find<AnggaranController>().muat();
+      await tester.pump();
+      await _tungguMuat(tester);
+      final setelah = Get.find<AnggaranController>().ringkas.baris
+          .firstWhere((b) => b.kategoriId == 1);
+      expect(setelah.batas, 2000000000, reason: 'nilai tak tersimpan');
+    });
+
     testWidgets('sheet hapus batas -> kartu hilang, state kosong',
         (tester) async {
       await _batas(kategoriId: 1, nominal: 100000);

@@ -17,6 +17,7 @@ import 'package:moneva/core/routes/app_pages.dart';
 import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/state/page_state_controller.dart';
 import 'package:moneva/core/theme/app_theme.dart';
+import 'package:moneva/core/utils/validasi.dart';
 import 'package:moneva/core/widgets/app_button.dart';
 import 'package:moneva/core/widgets/main_bottom_nav.dart';
 import 'package:moneva/core/widgets/offline_strip.dart';
@@ -234,7 +235,16 @@ void main() {
     test('validasi saldo awal: tidak boleh minus', () {
       expect(validasiSaldoAwal(0), isNull);
       expect(validasiSaldoAwal(500000), isNull);
-      expect(validasiSaldoAwal(-1), isNotNull);
+      expect(validasiSaldoAwal(-1), 'Saldo awal tidak boleh minus');
+    });
+
+    test('T19: saldo awal batas atas 2 miliar (termasuk batasnya)', () {
+      expect(validasiSaldoAwal(kMaksNominal), isNull, reason: 'tepat batas sah');
+      expect(
+        validasiSaldoAwal(kMaksNominal + 1),
+        'Saldo awal maksimal Rp 2 miliar',
+      );
+      expect(validasiSaldoAwal(kMaksNominal - 1), isNull);
     });
   });
 
