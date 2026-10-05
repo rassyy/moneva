@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'core/bindings/app_binding.dart';
 import 'core/locale/locale_controller.dart';
+import 'core/notifikasi/notifikasi_service.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/theme_controller.dart';
@@ -13,6 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppBinding().dependencies();
   await _bukaDatabase();
+  await _siapkanNotifikasi();
   runApp(const MonevaApp());
 }
 
@@ -39,6 +41,23 @@ Future<void> _terapkanPreferensi() async {
     Get.find<LocaleController>().terapkan(user['bahasa'] as String?);
   } catch (e) {
     debugPrint('Preferensi gagal dibaca: $e');
+  }
+}
+
+/// Notifikasi anggaran (T18): init plugin + channel, lalu minta izin
+/// Android 13+ HANYA kalau t_user.izin_notifikasi != 0 (default 1). User yang
+/// matikan switch di L13 tidak pernah melihat dialog sistem.
+Future<void> _siapkanNotifikasi() async {
+  if (!Get.isRegistered<NotifikasiService>()) return;
+  try {
+    final user = Get.isRegistered<DbHelper>()
+        ? await Get.find<DbHelper>().userDao.sesiAktif()
+        : null;
+    // Tidak ada user (fresh install) = default 1, sesuai kolom t_user.
+    final diizinkan = (user?['izin_notifikasi'] as num?) != 0;
+    await Get.find<NotifikasiService>().init(bolehMintaIzin: diizinkan);
+  } catch (e) {
+    debugPrint('Notifikasi gagal disiapkan: $e');
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../connectivity/connectivity_controller.dart';
 import '../locale/locale_controller.dart';
+import '../notifikasi/notifikasi_service.dart';
 import '../state/badge_bell_controller.dart';
 import '../theme/theme_controller.dart';
 
@@ -21,6 +22,12 @@ class AppBinding extends Bindings {
     // HomeController (T08) dan PeringatanController (L15, T14).
     if (!Get.isRegistered<BadgeBellController>()) {
       Get.put(BadgeBellController(), permanent: true);
+    }
+    // Notifikasi anggaran T18. Permanent karena channel + izin OS hidup
+    // selama app jalan; [init] yang benar-benar initialize plugin dipanggil
+    // dari main.dart (butuh bootstrap sebelum runApp).
+    if (!Get.isRegistered<NotifikasiService>()) {
+      Get.put(NotifikasiService(), permanent: true);
     }
   }
 }

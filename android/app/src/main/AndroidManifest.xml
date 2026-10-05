@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- T18: notifikasi peringatan anggaran. Wajib runtime di Android 13+,
+         diminta hanya kalau t_user.izin_notifikasi = 1 (lihat main.dart). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="moneva"
+        android:label="MONEVA"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

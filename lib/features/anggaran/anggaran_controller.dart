@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../core/date/sekarang.dart';
+import '../../core/notifikasi/notifikasi_service.dart';
+import '../../core/notifikasi/notifikasi_spec.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/utils/formatter.dart' as fmt;
@@ -20,8 +23,9 @@ import 'anggaran_sheet.dart';
 ///
 /// Peringatan (PRD bagian 8): tiap muat dihitung ulang dari t_transaksi lalu
 /// t_peringatan ditulis satu baris per t_anggaran (unik kategori + periode),
-/// jadi refresh ga nambah baris - cuma level/persen yang naik. Notifikasi
-/// lokal belum dibuat (T18).
+/// jadi refresh ga nambah baris - cuma level/persen yang naik. Kalau level
+/// benar-benar naik (waspada -> bahaya -> lewat) dan user mengizinkan
+/// notifikasi, satu notifikasi dikirim (T18).
 class AnggaranController extends PageStateController {
   /// Periode aktif 'YYYY-MM' (default bulan berjalan).
   PeriodeBulan periode = PeriodeBulan.dari(DateTime.now());
@@ -101,13 +105,22 @@ class AnggaranController extends PageStateController {
   ///
   /// Insert dijaga di [PeringatanDao.naikLevel] (INSERT ... WHERE NOT EXISTS)
   /// supaya dua muat yang barengan tidak insert baris dobel.
+  ///
+  /// T18: karena t_peringatan sudah satu baris per kategori per bulan dan
+  /// level-nya hanya naik, "level lama null atau lebih ringan dari level baru"
+  /// persis berarti "level ini belum pernah dinotifikasi" - jadi ini juga
+  /// sumber anti-spam: satu notifikasi per kategori per bulan per level.
   Future<void> _tulisPeringatan(DbHelper db, RingkasAnggaran hasil) async {
     if (userId == null) return;
-    final waktu = DateTime.now().toIso8601String();
+    final waktu = sekarang().toIso8601String();
+    final bolehKirim = await _notifikasiDiizinkan(db);
 
     for (final b in hasil.baris) {
       final levelBaru = levelUntuk(b.rasio, ambang);
       if (levelBaru == null) continue;
+
+      final lama = await db.peringatanDao.byAnggaran(b.anggaranId);
+      final levelLama = lama?['level'] as String?;
 
       await db.peringatanDao.naikLevel(
         anggaranId: b.anggaranId,
@@ -117,7 +130,52 @@ class AnggaranController extends PageStateController {
         persen: b.persen.toDouble(),
         waktu: waktu,
       );
+
+      // Level baru lebih parah dari yang tersimpan = eskalasi. Refresh dengan
+      // level sama tidak memicu apa-apa.
+      if (!naikLevel(levelLama, levelBaru)) continue;
+      if (!bolehKirim) continue;
+
+      await _kirimNotifikasi(
+        NotifikasiAnggaran(
+          kategoriId: b.kategoriId,
+          periode: periode.kunci,
+          level: levelBaru,
+          judul: '$namaAplikasi · ${b.nama}',
+          pesan: pesanNotifikasiAnggaran(b.rasio * 100),
+        ),
+      );
     }
+  }
+
+  /// true kalau level baru lebih parah dari level tersimpan.
+  /// levelLama null = belum ada baris, jadi kandidat level apa pun eskalasi.
+  static bool naikLevel(String? levelLama, String? levelBaru) {
+    if (levelBaru == null) return false;
+    if (levelLama == null) return true;
+    return _bobotNotifikasi(levelBaru) > _bobotNotifikasi(levelLama);
+  }
+
+  static int _bobotNotifikasi(String level) => switch (level) {
+        levelLewat => 3,
+        levelBahaya => 2,
+        levelWaspada => 1,
+        _ => 0,
+      };
+
+  /// t_user.izin_notifikasi (L13 switch). Default 1 kalau kolom null.
+  Future<bool> _notifikasiDiizinkan(DbHelper db) async {
+    try {
+      final user = await db.userDao.sesiAktif();
+      return (user?['izin_notifikasi'] as num?) != 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _kirimNotifikasi(NotifikasiAnggaran n) async {
+    if (!Get.isRegistered<NotifikasiService>()) return;
+    await Get.find<NotifikasiService>().kirim(n);
   }
 
   /// Pindah periode (chip periode L12 butir 1) lalu muat ulang.
