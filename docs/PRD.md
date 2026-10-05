@@ -79,6 +79,15 @@ Catatan: L17 = Cara Kerja AI, L18 = Kelola Kategori (jangan kebalik).
 - Model AI sudah di `assets/model/` (3 file). Jangan diubah/diregenerasi.
 - Font Plus Jakarta Sans belum ada file lokalnya, pakai google_fonts dulu.
 
+**Persetujuan penambahan dependensi (T20):** `share_plus` (export JSON ke
+share sheet/Downloads) dan `file_picker` (pilih file JSON untuk import).
+Disetujui tim AI + user 2026-10-03 karena fitur export/import nggak mungkin
+jalan tanpa keduanya. Versi dependensi lain tetap. Sejak ini, tambahan
+dependensi berikutnya harus lewat koordinasi yang sama.
+Versi jalankan `flutter pub add share_plus file_picker` (biar pub yang
+pilih versi compatible Flutter SDK 3.12.2), lalu commit pubspec.yaml +
+pubspec.lock
+
 ## 4. Struktur Folder
 
 ```
