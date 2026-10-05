@@ -94,11 +94,13 @@ class AnggaranController extends PageStateController {
     return anggaran.isNotEmpty;
   }
 
-  /// Tulis t_peringatan per kategori:
+  /// Tulis t_peringatan per kategori (satu baris per kategori per bulan):
   /// - belum ada baris + level terhitung -> insert
   /// - baris ada + level sekarang lebih parah -> update level + persen
   /// - level null (di bawah ambang) -> ga ada baris baru
-  /// Kuncinya [PeringatanDao.byAnggaran] = satu baris per kategori per bulan.
+  ///
+  /// Insert dijaga di [PeringatanDao.naikLevel] (INSERT ... WHERE NOT EXISTS)
+  /// supaya dua muat yang barengan tidak insert baris dobel.
   Future<void> _tulisPeringatan(DbHelper db, RingkasAnggaran hasil) async {
     if (userId == null) return;
     final waktu = DateTime.now().toIso8601String();
@@ -107,30 +109,14 @@ class AnggaranController extends PageStateController {
       final levelBaru = levelUntuk(b.rasio, ambang);
       if (levelBaru == null) continue;
 
-      final ada = await db.peringatanDao.byAnggaran(b.anggaranId);
-      if (ada == null) {
-        await db.peringatanDao.insert({
-          'user_id': userId,
-          'anggaran_id': b.anggaranId,
-          'kategori_id': b.kategoriId,
-          'level': levelBaru,
-          'persen_pemakaian': b.persen.toDouble(),
-          'sudah_dibaca': 0,
-          'dibuat_pada': waktu,
-        });
-        continue;
-      }
-
-      final levelLama = ada['level'] as String?;
-      final gabungan = levelTerparah(levelLama, levelBaru);
-      final persenLama =
-          (ada['persen_pemakaian'] as num?)?.toDouble() ?? 0;
-      if (gabungan != levelLama || persenLama != b.persen.toDouble()) {
-        await db.peringatanDao.update(ada['id']! as int, {
-          'level': gabungan,
-          'persen_pemakaian': b.persen.toDouble(),
-        });
-      }
+      await db.peringatanDao.naikLevel(
+        anggaranId: b.anggaranId,
+        userId: userId!,
+        kategoriId: b.kategoriId,
+        levelBaru: levelBaru,
+        persen: b.persen.toDouble(),
+        waktu: waktu,
+      );
     }
   }
 

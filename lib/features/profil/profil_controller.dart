@@ -2,6 +2,7 @@
 
 import '../../core/locale/locale_controller.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/state/badge_bell_controller.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../data/database/db_helper.dart';
@@ -116,6 +117,9 @@ class ProfilController extends PageStateController {
   /// Butir 4: Kelola Dompet -> L14 (T13).
   void keDompet() => Get.toNamed<dynamic>(AppRoutes.dompet);
 
+  /// Lonceng header L13 -> L15 Daftar Peringatan (T14).
+  void kePeringatan() => Get.toNamed<dynamic>(AppRoutes.peringatan);
+
   void keKategori() => _belum('T16');
   void keCaraAi() => _belum('T17');
 
@@ -164,6 +168,10 @@ class ProfilController extends PageStateController {
     final db = Get.find<DbHelper>();
     await db.userDao.tutupSesi();
     userId = null;
+    // Badge ikut kosong - user berikutnya tidak lihat peringatan sesi lama.
+    if (Get.isRegistered<BadgeBellController>()) {
+      Get.find<BadgeBellController>().reset();
+    }
     await Get.offAllNamed<dynamic>(AppRoutes.login);
   }
 

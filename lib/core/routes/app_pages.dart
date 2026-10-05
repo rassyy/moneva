@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../features/dompet/dompet_controller.dart';
 import '../../features/dompet/dompet_view.dart';
+import '../../features/peringatan/peringatan_controller.dart';
+import '../../features/peringatan/peringatan_view.dart';
 import '../../features/onboarding/hasil_rencana_controller.dart';
 import '../../features/onboarding/hasil_rencana_view.dart';
 import '../../features/onboarding/kuis_controller.dart';
@@ -110,11 +112,27 @@ final List<GetPage<dynamic>> appPages = [
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
+  // L15 Daftar Peringatan - masuk dari lonceng header L08/L13 (T14).
+  GetPage(
+    name: AppRoutes.peringatan,
+    page: () => const PeringatanView(),
+    binding: PeringatanBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
 ];
 
 class DompetBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<DompetController>(() => DompetController());
+  }
+}
+
+class PeringatanBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<PeringatanController>(() => PeringatanController());
   }
 }
