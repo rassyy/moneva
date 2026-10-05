@@ -20,7 +20,8 @@ import 'profil_controller.dart';
 /// L13 Profil Pengguna (DESIGN.md bagian 6 L13) - urutan butir 1..6:
 /// kartu header (avatar inisial + nama/email), kartu status, grup Pengaturan
 /// (Tema / Bahasa / Notifikasi), grup Lainnya (Dompet / Kategori / Cara Kerja
-/// AI / Ulangi Kuis / Keluar), bottom nav tab Profil, footer versi.
+/// AI / Cadangan Data / Ulangi Kuis / Keluar), bottom nav tab Profil, footer
+/// versi.
 /// Empat state: skeleton / kosong / error / offline (strip wajib di L13).
 class ProfilView extends GetView<ProfilController> {
   const ProfilView({super.key});
@@ -160,6 +161,14 @@ class _Isi extends StatelessWidget {
                 ikon: Icons.auto_awesome_outlined,
                 label: 'Cara Kerja AI',
                 onTap: controller.keCaraAi,
+              ),
+              const _Pembatas(),
+              // T20: ekspor ke share sheet + impor dari file user.
+              _Baris(
+                key: const Key('baris-cadangan'),
+                ikon: Icons.save_alt_outlined,
+                label: 'Cadangan Data',
+                onTap: controller.keCadangan,
               ),
               const _Pembatas(),
               _Baris(
@@ -379,6 +388,7 @@ class _KartuDompet extends StatelessWidget {
 /// Baris list 56 (ikon 24 + label 14 + nilai/trailing) - DESIGN L13 butir 3/4.
 class _Baris extends StatelessWidget {
   const _Baris({
+    super.key,
     required this.ikon,
     required this.label,
     this.trailing,

@@ -13,7 +13,8 @@ import '../onboarding/kuis_controller.dart';
 /// 2. kartu status (chip Mahasiswa/Umum + "Ganti status" -> dialog -> kuis ulang)
 /// 3. grup Pengaturan: Tema (L05), Bahasa (L06), Notifikasi (t_user.izin_notifikasi)
 /// 4. grup Lainnya: Dompet (L14), Kategori (L18), Cara Kerja AI (L17),
-///    Ulangi Kuis (dialog -> L04/L03), Keluar (dialog -> L02)
+///    Cadangan Data (T20 export/import JSON), Ulangi Kuis (dialog -> L04/L03),
+///    Keluar (dialog -> L02)
 /// 5. bottom nav tab Profil, 6. footer versi
 ///
 /// Sesi lokal: t_user.sesi_aktif = 1. "Keluar" cuma menyiapkan sesi - data
@@ -128,6 +129,9 @@ class ProfilController extends PageStateController {
   /// Butir 4: Cara Kerja AI -> L17 (T17). Dipanggil juga dari info kecil di
   /// bawah label "AI: {kategori}" di L09.
   void keCaraAi() => Get.toNamed<dynamic>(AppRoutes.caraKerjaAi);
+
+  /// T20: Cadangan Data (ekspor/import JSON) -> L13b.
+  void keCadangan() => Get.toNamed<dynamic>(AppRoutes.cadangan);
 
   // ---------------------------------------------------- Ganti statusUser/kuis.
 

@@ -74,6 +74,17 @@ void main() {
     expect(tester.getSize(find.byType(OfflineStrip)).height, 24);
   });
 
+  // T20: state offline wajib menjelaskan bahwa data bisa belum terbaru,
+  // di samping naskah DESIGN 8.2 yang tetap dipertahankan.
+  testWidgets('state offline: penjelasan data mungkin belum terbaru',
+      (tester) async {
+    await tester.pumpWidget(_bungkus(const OfflineStrip()));
+
+    expect(find.text(OfflineStrip.catatanTambahan), findsOneWidget);
+    expect(find.text('Data mungkin belum terbaru.'), findsOneWidget);
+    expect(tester.getSize(find.byType(OfflineStrip)).height, 24);
+  });
+
   testWidgets('tombol disabled pakai gaya nonaktif', (tester) async {
     await tester.pumpWidget(
       _bungkus(
