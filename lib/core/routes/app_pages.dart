@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../features/dompet/dompet_controller.dart';
+import '../../features/dompet/dompet_view.dart';
 import '../../features/onboarding/hasil_rencana_controller.dart';
 import '../../features/onboarding/hasil_rencana_view.dart';
 import '../../features/onboarding/kuis_controller.dart';
@@ -99,4 +101,20 @@ final List<GetPage<dynamic>> appPages = [
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
+  // L14 Kelola Dompet - masuk dari L13 "Kelola Dompet" (T13).
+  GetPage(
+    name: AppRoutes.dompet,
+    page: () => const DompetView(),
+    binding: DompetBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
 ];
+
+class DompetBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<DompetController>(() => DompetController());
+  }
+}

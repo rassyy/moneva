@@ -80,14 +80,22 @@ class ProfilController extends PageStateController {
 
     notifikasi.value = (user['izin_notifikasi'] as num?) != 0;
 
-    final dompet = await db.dompetDao.byUser(userId!);
+    await muatDompet();
+
+    return true;
+  }
+
+  /// Ringkasan dompet buat kartu shortcut (DESIGN L13). Dipisah dari
+  /// [ambilData] supaya L14 bisa sinkron ulang setelah CRUD dompet.
+  Future<void> muatDompet() async {
+    if (userId == null) return;
+    if (!Get.isRegistered<DbHelper>()) return;
+    final dompet = await Get.find<DbHelper>().dompetDao.byUser(userId!);
     jumlahDompet.value = dompet.length;
     totalDompet.value = dompet.fold(
       0.0,
       (double sum, d) => sum + ((d['saldo_awal'] as num?) ?? 0).toDouble(),
     );
-
-    return true;
   }
 
   static String _hurufAwal(String teks) {
@@ -105,7 +113,9 @@ class ProfilController extends PageStateController {
   /// Butir 3: Bahasa -> L06.
   void keBahasa() => Get.toNamed<dynamic>(AppRoutes.pilihBahasa);
 
-  void keDompet() => _belum('T13');
+  /// Butir 4: Kelola Dompet -> L14 (T13).
+  void keDompet() => Get.toNamed<dynamic>(AppRoutes.dompet);
+
   void keKategori() => _belum('T16');
   void keCaraAi() => _belum('T17');
 
