@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../features/ai_ui/cara_kerja_ai_view.dart';
 import '../../features/dompet/dompet_controller.dart';
 import '../../features/dompet/dompet_view.dart';
 import '../../features/peringatan/peringatan_controller.dart';
@@ -139,6 +140,15 @@ final List<GetPage<dynamic>> appPages = [
     name: AppRoutes.kelolaKategori,
     page: () => const KategoriView(),
     binding: KategoriBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
+  // L17 Cara Kerja AI - masuk dari L13 menu "Cara Kerja AI" dan dari info
+  // kecil di bawah label "AI: {kategori}" di L09 (T17).
+  GetPage(
+    name: AppRoutes.caraKerjaAi,
+    page: () => const CaraKerjaAiView(),
     transition: Transition.rightToLeft,
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
