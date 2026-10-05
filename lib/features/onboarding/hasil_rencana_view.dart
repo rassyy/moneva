@@ -136,11 +136,18 @@ class _Isi extends GetView<HasilRencanaController> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Text(
-                          'Sisa dialokasikan',
-                          style: teks.bodySmall?.copyWith(fontSize: 12),
+                        // Label dipangkas dulu (bukan nilainya) - angka saldo
+                        // bisa panjang, label dipotong ellipsis biar baris ga
+                        // overflow di layar sempit (T21 alur 1).
+                        Expanded(
+                          child: Text(
+                            'Sisa dialokasikan',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: teks.bodySmall?.copyWith(fontSize: 12),
+                          ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Text(
                           formatRupiah(rencana.sisaDialokasikan),
                           style: teks.titleLarge,
@@ -196,8 +203,17 @@ class _BarisRingkas extends StatelessWidget {
 
     return Row(
       children: [
-        Text(label, style: teks.bodySmall?.copyWith(fontSize: 12)),
-        const Spacer(),
+        // Sama dengan baris "Sisa dialokasikan": label yang dipangkas,
+        // nilai (angka rupiah) tetap utuh.
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: teks.bodySmall?.copyWith(fontSize: 12),
+          ),
+        ),
+        const SizedBox(width: 8),
         Text(
           nilai,
           style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w700),

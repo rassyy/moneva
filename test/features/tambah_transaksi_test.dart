@@ -254,6 +254,32 @@ void main() {
       expect(find.text('Simpan'), findsNothing);
     });
 
+    // T21 regresi alur 1: di instal baru belum ada baris t_dompet (baru
+    // muncul waktu L14 dibuka), padahal L09 dipakai duluan buat catat
+    // transaksi pertama - pemilih DOMPET tampil "Pilih dompet" tanpa isi dan
+    // transaksi tersimpan tanpa dompet.
+    testWidgets('app fresh: L09 langsung punya dompet default', (
+      tester,
+    ) async {
+      expect(await helper.dompetDao.byUser(await _userIdSesi()), isEmpty);
+
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaL09(tester);
+
+      expect(find.text('Pilih dompet'), findsNothing);
+      expect(
+        Get.find<TambahTransaksiController>().dompetId.value,
+        isNotNull,
+        reason: 'dompet default otomatis terpilih',
+      );
+
+      final dompet = await helper.dompetDao.byUser(await _userIdSesi());
+      expect(dompet, hasLength(1));
+      expect(dompet.first['nama'], 'Dompet Utama');
+      expect(dompet.first['is_default'], 1);
+    });
+
     testWidgets('error: DB tak terdaftar + Coba lagi', (tester) async {
       Get.delete<DbHelper>();
       await _pumpApp(tester);

@@ -2,7 +2,7 @@
 // kalkulasi alokasi bulanan dari jawaban kuis (rumus dikonfirmasi pemilik),
 // tampil persis DESIGN.md bagian 6 L07, tombol "Mulai Catat" -> L08.
 
-import 'package:flutter/widgets.dart' show Scrollable;
+import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
@@ -255,6 +255,92 @@ void main() {
 
       expect(find.text('Data belum bisa dimuat'), findsOneWidget);
       expect(find.text('Coba lagi'), findsOneWidget);
+    });
+  });
+
+  // Regresi bug yang ketemu pas uji alur penuh T21.
+  group('T21 regresi alur penuh', () {
+    // Lebar HP 500 (sama seperti alur E2E T21) - di lebar tes default 800
+    // baris ringkasan muat semua, jadi overflow-nya ga kejadian.
+    Future<void> pumpHasil(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(500, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: AppTheme.build('teal'),
+          initialRoute: AppRoutes.login,
+          getPages: appPages,
+          initialBinding: AppBinding(),
+          defaultTransition: Transition.rightToLeft,
+          transitionDuration: const Duration(milliseconds: 250),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    Future<void> bukaHasil(WidgetTester tester) async {
+      Get.toNamed<dynamic>(AppRoutes.hasilRencana);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    /// Jawaban bernilai miliar - digit rupiahnya panjang (kondisi overflow).
+    Future<void> isiJawabanBesar() async {
+      final userId = await helper.userDao.tamu();
+      await helper.userDao.simpanStatus(userId, 'mahasiswa');
+      await helper.jawabanKuisDao.simpan(userId, 'Q1', nominal: 2000000000);
+      await helper.jawabanKuisDao.simpan(userId, 'Q3', nominal: 1000000000);
+      await helper.jawabanKuisDao.simpan(userId, 'Q11', nominal: 500000000);
+    }
+
+    testWidgets('angka miliar: baris ringkasan L07 tidak overflow',
+        (tester) async {
+      await isiJawabanBesar();
+      await pumpHasil(tester);
+      await bukaHasil(tester);
+
+      // Bug alur 1: baris "Sisa dialokasikan" pakai Text + Spacer + Text -
+      // label 17 karakter + "Rp 1.500.000.000" melebihi lebar kartu dan
+      // bikin RenderFlex overflow. Perbaikannya: label dipotkas pakai
+      // Expanded + ellipsis, nilai rupiah tetap utuh.
+      expect(find.text('RENCANA KEUANGAN KAMU'), findsOneWidget);
+      expect(find.text('Rp 2.000.000.000'), findsOneWidget, reason: 'pemasukan');
+      expect(
+        find.text('Rp 1.500.000.000'),
+        findsOneWidget,
+        reason: 'sisa dialokasikan - baris ini yang dulu overflow',
+      );
+      expect(tester.takeException(), isNull, reason: 'tidak boleh overflow');
+    });
+
+    testWidgets('tanpa hook K-Means, L07 tetap selesai dalam batas waktu',
+        (tester) async {
+      await isiJawabanBesar();
+      await pumpHasil(tester);
+      await bukaHasil(tester);
+
+      // Bug alur 1/2: ambilData ikut nunggu AiService.load() tanpa batas -
+      // model opsional yang lambat/gagal bikin L07 gantung di skeleton dan
+      // onboarding kejeduk. Sekarang model dimuat di belakang tanpa
+      // menahan render L07.
+      final kontrol = Get.find<HasilRencanaController>();
+      for (
+        var i = 0;
+        i < 30 && kontrol.status.value != PageStatus.siap;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      expect(
+        kontrol.status.value,
+        PageStatus.siap,
+        reason: 'model opsional tidak boleh nahan render L07',
+      );
+      expect(find.text('RENCANA KEUANGAN KAMU'), findsOneWidget);
     });
   });
 }

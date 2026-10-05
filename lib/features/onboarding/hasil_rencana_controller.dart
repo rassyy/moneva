@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../ai/ai_service.dart';
@@ -55,7 +57,17 @@ class HasilRencanaController extends PageStateController {
     jawaban = JawabanKuis.dariBaris(rows);
     rencana = hitungRencana(jawaban, kategoriSeed: DbHelper.kategoriBawaanSeed);
 
-    await _profilDenganKMeans(db, userId);
+    if (profilUji != null) {
+      // Jalur hook tes: deterministik, muat selesai sebelum status siap.
+      await _profilDenganKMeans(db, userId);
+    } else {
+      // Model K-Means itu OPSIONAL buat L07 (hasilnya cuma skor
+      // sensitivitas buat ambang L12, teks L07 pun tidak menampilkannya).
+      // Jangan ditunggu: TFLite yang lambat/gagal bikin L07 gantung di
+      // skeleton dan onboarding kejeduk (bug alur 1/2 T21). Kalau gagal,
+      // L12 otomatis pakai ambang bawaan 0.75.
+      unawaited(_profilDenganKMeans(db, userId));
+    }
     return true;
   }
 
