@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
     this.keyboardType,
     this.obscureText = false,
     this.onChanged,
+    this.onSubmitted,
     this.suffix,
     this.prefix,
     this.maxLenght,
@@ -27,6 +28,10 @@ class AppTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final bool obscureText;
   final ValueChanged<String>? onChanged;
+
+  /// Aksi Enter ditekan di field ini (mis. tambah kata kunci L18).
+  final ValueChanged<String>? onSubmitted;
+
   final Widget? suffix;
   final Widget? prefix;
   final int? maxLenght;
@@ -92,6 +97,7 @@ class _AppTextFieldState extends State<AppTextField> {
               obscureText: widget.obscureText,
               enabled: widget.enabled,
               onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
               maxLength: widget.maxLenght,
               style: widget.enabled
                   ? textTheme.bodyMedium

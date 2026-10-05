@@ -13,6 +13,7 @@ import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/theme/app_theme.dart';
 import 'package:moneva/core/widgets/bell_badge_button.dart';
 import 'package:moneva/data/database/db_helper.dart';
+import 'package:moneva/features/home/home_controller.dart';
 import 'package:moneva/features/peringatan/peringatan_model.dart';
 import 'package:moneva/features/peringatan/peringatan_view.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -122,6 +123,14 @@ void main() {
 
     await _pumpApp(tester);
     await _tungguMuat(tester);
+
+    // Sapaan + tanggal L08 dihitung dari jam nyata (HomeController
+    // _siapkanWaktu), jadi dipatok di sini biar golden stabil kapan pun tes
+    // dijalankan.
+    final home = Get.find<HomeController>();
+    home.sapaan.value = 'Pagi';
+    home.tanggal.value = 'Senin, 5 Oktober';
+    await tester.pump();
 
     expect(find.byKey(const Key('badge-lonceng')), findsOneWidget);
 
