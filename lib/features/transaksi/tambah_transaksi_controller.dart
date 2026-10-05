@@ -113,7 +113,19 @@ class TambahTransaksiController extends PageStateController {
       ...await db.kategoriDao.bawaan(),
       ...await db.kategoriDao.milikUser(userId),
     ];
-    final dompet = await db.dompetDao.byUser(userId);
+    var dompet = await db.dompetDao.byUser(userId);
+    final adaIsi = kategori.isNotEmpty || dompet.isNotEmpty;
+
+    // DESIGN L14: selalu ada "Dompet Utama". Di instal baru barisnya belum
+    // ada sampai L14 dibuka, padahal L09 langsung dipakai buat catat
+    // transaksi pertama - pemilih DOMPET jadi kosong (T21 alur 1). Tidak
+    // ditanam kalau layar memang kosong total, biar state kosong L09
+    // ("Kategori & dompet belum ada") tetap berarti belum ada apa-apa.
+    if (adaIsi && dompet.isEmpty) {
+      await db.dompetDao.pastikanDefault(userId);
+      dompet = await db.dompetDao.byUser(userId);
+    }
+
     daftarKategori.assignAll(kategori);
     daftarDompet.assignAll(dompet);
     _petaKataKunci = petaKataKunci(kategori);
@@ -136,7 +148,7 @@ class TambahTransaksiController extends PageStateController {
         confidence ?? 0,
       );
     }
-    return kategori.isNotEmpty || dompet.isNotEmpty;
+    return adaIsi;
   }
 
   String namaKategori(int? id) {
