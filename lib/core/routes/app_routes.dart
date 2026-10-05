@@ -17,4 +17,5 @@ class AppRoutes {
   static const hutang = '/hutang';
   static const caraKerjaAi = '/cara-kerja-ai';
   static const kelolaKategori = '/kelola-kategori';
+  static const cadangan = '/cadangan';
 }

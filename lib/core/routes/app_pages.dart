@@ -24,6 +24,8 @@ import '../../features/onboarding/splash_view.dart';
 import '../../features/onboarding/tema_view.dart';
 import '../../features/kategori/kategori_controller.dart';
 import '../../features/kategori/kategori_view.dart';
+import '../../features/profil/cadangan_controller.dart';
+import '../../features/profil/cadangan_view.dart';
 import '../../features/shell/shell_binding.dart';
 import '../../features/shell/shell_view.dart';
 import '../../features/transaksi/detail_transaksi_controller.dart';
@@ -153,6 +155,15 @@ final List<GetPage<dynamic>> appPages = [
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
+  // L13b Cadangan Data - masuk dari L13 menu "Cadangan Data" (T20).
+  GetPage(
+    name: AppRoutes.cadangan,
+    page: () => const CadanganView(),
+    binding: CadanganBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
 ];
 
 class DompetBinding extends Bindings {
@@ -180,5 +191,15 @@ class KategoriBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<KategoriController>(() => KategoriController());
+  }
+}
+
+class CadanganBinding extends Bindings {
+  @override
+  void dependencies() {
+    // Tes bisa Get.put duluan (dengan fake berkas) - binding tidak menimpa.
+    if (!Get.isRegistered<CadanganController>()) {
+      Get.lazyPut<CadanganController>(() => CadanganController());
+    }
   }
 }
