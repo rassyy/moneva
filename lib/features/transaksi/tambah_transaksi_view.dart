@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
+import '../../core/locale/locale_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
@@ -486,20 +487,39 @@ class _StatusAi extends StatelessWidget {
       final label = controller.labelAi.value;
       if (label == null) return const SizedBox.shrink();
 
-      return Row(
+      final scheme = Theme.of(context).colorScheme;
+      final locale = Get.find<LocaleController>();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.auto_awesome,
-            size: 14,
-            color: Theme.of(context).colorScheme.primary,
+          Row(
+            children: [
+              Icon(Icons.auto_awesome, size: 14, color: scheme.primary),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.primary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: teks.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.primary,
+          // Info kecil: transparency wajib (PRD bagian 8 - label klaster tidak
+          // pernah ditampilkan, tapi cara kerjanya membuka L17).
+          const SizedBox(height: 4),
+          GestureDetector(
+            key: const Key('link-cara-kerja-ai'),
+            onTap: controller.keCaraKerjaAi,
+            child: Text(
+              locale.tr('ai_why_link'),
+              style: teks.bodySmall?.copyWith(
+                fontSize: 12,
+                color: scheme.primary,
+              ),
             ),
           ),
         ],

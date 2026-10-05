@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../ai/ai_service.dart';
+import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/utils/formatter.dart';
 import '../../data/database/db_helper.dart';
@@ -213,6 +214,9 @@ class TambahTransaksiController extends PageStateController {
     confidence = hasil.confidence;
     labelAi.value = _teksLabel(namaKategori(id), hasil.confidence);
   }
+
+  /// Info kecil di bawah label "AI: {kategori}" -> L17 Cara Kerja AI (T17).
+  void keCaraKerjaAi() => Get.toNamed<dynamic>(AppRoutes.caraKerjaAi);
 
   /// Pilihan chip manual: buang prediksi AI, sumber balik ke 'manual'.
   void pilihKategori(int id) {

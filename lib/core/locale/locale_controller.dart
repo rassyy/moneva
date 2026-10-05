@@ -27,6 +27,17 @@ class LocaleController extends GetxController {
       'skip': 'Lewati (opsional)',
       'start': 'Mulai Catat',
       'offline': 'Lagi offline, data nyusul.',
+      // L17 Cara Kerja AI (T17) - label kerangka layar. Isi blok tetap
+      // naskah final Indonesia (docs/content/l17_teks_ai.md).
+      'ai_title': 'Cara kerja MONEVA',
+      'ai_step_label': 'Cara kerjanya, 3 langkah',
+      'ai_custom_label': 'Kalau kamu buat kategori sendiri',
+      'ai_number_label': 'Angka resmi',
+      'ai_feature_label': 'Fitur yang jalan di HP',
+      'ai_limit_label': 'Batas kejujuran',
+      'ai_privacy_label': 'Privasi',
+      'ai_manage_category': 'Lihat kelola kategori',
+      'ai_why_link': 'Kenapa begini? Lihat cara kerja AI',
     },
     'id-formal': {
       'nav_home': 'Beranda',
@@ -40,6 +51,15 @@ class LocaleController extends GetxController {
       'skip': 'Lewati (opsional)',
       'start': 'Mulai Catat',
       'offline': 'Sedang luring, data akan disinkronkan.',
+      'ai_title': 'Cara kerja MONEVA',
+      'ai_step_label': 'Cara kerjanya, 3 langkah',
+      'ai_custom_label': 'Jika Anda membuat kategori sendiri',
+      'ai_number_label': 'Angka resmi',
+      'ai_feature_label': 'Fitur yang berjalan di HP',
+      'ai_limit_label': 'Batas kejujuran',
+      'ai_privacy_label': 'Privasi',
+      'ai_manage_category': 'Lihat kelola kategori',
+      'ai_why_link': 'Mengapa demikian? Lihat cara kerja AI',
     },
     'en': {
       'nav_home': 'Home',
@@ -53,6 +73,15 @@ class LocaleController extends GetxController {
       'skip': 'Skip (optional)',
       'start': 'Start Tracking',
       'offline': "You're offline, data will sync later.",
+      'ai_title': 'How MONEVA Works',
+      'ai_step_label': 'How it works, 3 steps',
+      'ai_custom_label': 'If you make your own category',
+      'ai_number_label': 'Official numbers',
+      'ai_feature_label': 'Features that run on your phone',
+      'ai_limit_label': 'Honesty limits',
+      'ai_privacy_label': 'Privacy',
+      'ai_manage_category': 'Manage categories',
+      'ai_why_link': 'Why is it like this? See how MONEVA works',
     },
   };
 
@@ -63,6 +92,11 @@ class LocaleController extends GetxController {
     if (kode == null || kode.isEmpty || kode == 'id') return kodeBawaan;
     return _kamus.containsKey(kode) ? kode : kodeBawaan;
   }
+
+  /// Key ini ada di bahasa [kode]? DESIGN 8.2: tiap key wajib ada di 3 bahasa,
+  /// kalau belum fallback ke `id-santai` + log warning.
+  static bool punyaKey(String kode, String key) =>
+      _kamus[kode]?.containsKey(key) ?? false;
 
   String tr(String key) {
     final nilai = _kamus[bahasa.value]?[key];

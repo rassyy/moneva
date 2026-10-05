@@ -125,16 +125,9 @@ class ProfilController extends PageStateController {
 
   /// L17 Cara Kerja AI (T17) - juga dibuka dari info kecil di bawah label
   /// "AI: {kategori}" di L09.
-  void keCaraAi() => _belum('T17');
-
-  void _belum(String tugas) {
-    Get.snackbar(
-      'Belum dibuat',
-      'Fitur ini menyusul di $tugas.',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(milliseconds: 1500),
-    );
-  }
+  /// Butir 4: Cara Kerja AI -> L17 (T17). Dipanggil juga dari info kecil di
+  /// bawah label "AI: {kategori}" di L09.
+  void keCaraAi() => Get.toNamed<dynamic>(AppRoutes.caraKerjaAi);
 
   // ---------------------------------------------------- Ganti statusUser/kuis.
 
