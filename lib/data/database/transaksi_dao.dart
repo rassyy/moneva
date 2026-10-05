@@ -62,4 +62,71 @@ class TransaksiDao extends BaseDao {
     );
     return rows.isEmpty ? null : rows.first;
   }
+
+  /// Gerak bersih per dompet (L14): masuk dikurangi keluar. Dompet tanpa
+  /// transaksi tidak muncul di hasil, jadi saldo = saldo_awal + gerak.
+  Future<Map<int, double>> gerakPerDompet(int userId) async {
+    final rows = await db.rawQuery(
+      'SELECT dompet_id, '
+      "SUM(CASE WHEN jenis = 'masuk' THEN nominal ELSE -nominal END) AS gerak "
+      'FROM $table WHERE user_id = ? AND dompet_id IS NOT NULL '
+      'GROUP BY dompet_id',
+      [userId],
+    );
+
+    final hasil = <int, double>{};
+    for (final r in rows) {
+      final id = (r['dompet_id'] as num?)?.toInt();
+      if (id == null) continue;
+      hasil[id] = (r['gerak'] as num?)?.toDouble() ?? 0;
+    }
+    return hasil;
+  }
+
+  /// Jumlah transaksi yang masih nunjuk dompet ini - buat dialog hapus L14.
+  Future<int> jumlahDiDompet(int dompetId) async {
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM $table WHERE dompet_id = ?',
+      [dompetId],
+    );
+    return (rows.first['c'] as int?) ?? 0;
+  }
+
+/// Pindahkan SEMUA transaksi satu dompet ke dompet lain. Dipakai L14 waktu
+  /// dompet dihapus: transaksinya tidak ikut terhapus, cuma pindah ke dompet
+  /// default (kartu task T13).
+  Future<int> pindahSemuaKeDompet({
+    required int dariDompetId,
+    required int keDompetId,
+  }) =>
+      db.update(
+        table,
+        {'dompet_id': keDompetId},
+        where: 'dompet_id = ?',
+        whereArgs: [dariDompetId],
+      );
+
+  /// Id transaksi satu dompet - disimpan sebelum hapus biar aksi undo di toast
+  /// bisa mengembalikan transaksi itu ke dompet yang dikembalikan
+  /// (DESIGN 5.15: toast dengan aksi undo).
+  Future<List<int>> idDiDompet(int dompetId) async {
+    final rows = await db.rawQuery(
+      'SELECT id FROM $table WHERE dompet_id = ? ORDER BY id',
+      [dompetId],
+    );
+    return rows.map((r) => r['id']! as int).toList();
+  }
+
+  /// Kembalikan daftar transaksi tertentu ke dompet (undo hapus dompet L14).
+  Future<void> kembalikanKeDompet({
+    required List<int> transaksiIds,
+    required int dompetId,
+  }) async {
+    if (transaksiIds.isEmpty) return;
+    final placeholders = List.filled(transaksiIds.length, '?').join(', ');
+    await db.rawUpdate(
+      'UPDATE $table SET dompet_id = ? WHERE id IN ($placeholders)',
+[dompetId, ...transaksiIds],
+    );
+  }
 }
