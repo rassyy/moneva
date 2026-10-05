@@ -5,6 +5,8 @@ import '../../features/dompet/dompet_controller.dart';
 import '../../features/dompet/dompet_view.dart';
 import '../../features/peringatan/peringatan_controller.dart';
 import '../../features/peringatan/peringatan_view.dart';
+import '../../features/hutang/hutang_controller.dart';
+import '../../features/hutang/hutang_view.dart';
 import '../../features/onboarding/hasil_rencana_controller.dart';
 import '../../features/onboarding/hasil_rencana_view.dart';
 import '../../features/onboarding/kuis_controller.dart';
@@ -121,6 +123,15 @@ final List<GetPage<dynamic>> appPages = [
     transitionDuration: const Duration(milliseconds: 250),
     curve: Curves.easeOut,
   ),
+  // L16 Hutang Piutang - masuk dari kartu hutang di L08 (T15).
+  GetPage(
+    name: AppRoutes.hutang,
+    page: () => const HutangView(),
+    binding: HutangBinding(),
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  ),
 ];
 
 class DompetBinding extends Bindings {
@@ -134,5 +145,12 @@ class PeringatanBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<PeringatanController>(() => PeringatanController());
+  }
+}
+
+class HutangBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<HutangController>(() => HutangController());
   }
 }

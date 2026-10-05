@@ -35,6 +35,8 @@ class HomeController extends PageStateController {
   double? sisaAnggaranPeringatan;
 
   /// Sisa t_hutang_piutang status 'berjalan' (kartu hutang, 0 tetap tampil).
+  /// Di-refresh juga oleh L16 (T15) setiap mutasi, biar kartu di L08 dan
+  /// kartu ringkasan L16 tidak pernah beda.
   double harusTerima = 0;
   double harusBayar = 0;
 
@@ -156,20 +158,12 @@ class HomeController extends PageStateController {
     }
   }
 
+  /// Kartu hutang L08 (butir 6) = total sisa 'berjalan' per arah.
   Future<void> _muatHutang(DbHelper db, int userId) async {
-    harusTerima = 0;
-    harusBayar = 0;
-    final rows = await db.hutangPiutangDao.berjalan(userId);
-    for (final r in rows) {
-      final nominal = ((r['nominal'] as num?) ?? 0).toDouble();
-      final dibayar = ((r['dibayar'] as num?) ?? 0).toDouble();
-      final sisa = nominal - dibayar;
-      if (r['arah'] == 'piutang') {
-        harusTerima += sisa;
-      } else {
-        harusBayar += sisa;
-      }
-    }
+    final total =
+        await db.hutangPiutangDao.totalSisaPerArah(userId);
+    harusTerima = total['piutang'] ?? 0;
+    harusBayar = total['hutang'] ?? 0;
   }
 
   /// Strip alert "Lihat" -> tab Anggaran (DESIGN 2.3).
@@ -178,13 +172,8 @@ class HomeController extends PageStateController {
   /// Lonceng L08 -> L15 Daftar Peringatan (T14).
   void kePeringatan() => Get.toNamed<dynamic>(AppRoutes.peringatan);
 
-  /// Kartu hutang -> L16 (T15).
-  void keHutang() => Get.snackbar(
-    'Belum dibuat',
-    'Hutang piutang menyusul di T15.',
-    snackPosition: SnackPosition.BOTTOM,
-    duration: const Duration(milliseconds: 1500),
-  );
+  /// Kartu hutang L08 -> L16 Hutang Piutang (T15).
+  void keHutang() => Get.toNamed<dynamic>(AppRoutes.hutang);
 
   /// Tombol kosong "Catat transaksi pertama" -> L09.
   void tambahTransaksi() => Get.toNamed<dynamic>(AppRoutes.tambahTransaksi);
