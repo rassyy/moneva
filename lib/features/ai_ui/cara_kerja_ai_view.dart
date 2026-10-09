@@ -4,7 +4,10 @@ import 'package:get/get.dart';
 import '../../core/locale/locale_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/pastel_icon.dart';
+import '../../core/widgets/status_pill.dart';
 import 'cara_kerja_ai_teks.dart';
 
 /// L17 Cara Kerja AI (DESIGN.md bagian 6 L17). Stack screen tanpa bottom nav.
@@ -39,13 +42,37 @@ class CaraKerjaAiView extends StatelessWidget {
       ),
       body: ListView(
         key: const Key('daftar-cara-kerja-ai'),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.gutter,
+          16,
+          AppDimens.gutter,
+          32,
+        ),
         children: [
+          // Header intro
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: StatusPill(
+              label: 'Transparansi & Privasi Lokal',
+              icon: Icons.verified_user_outlined,
+              color: Color(0xFF0D9488),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Kecerdasan Buatan Tanpa Mengorbankan Privasi',
+            style: teks.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
+          const SizedBox(height: 6),
           // Blok 1 - kalimat pembuka.
           Text(
             blokPembuka,
             style: teks.bodyMedium?.copyWith(
-              fontSize: 14,
+              fontSize: 13,
+              height: 1.4,
               color: AppColors.textSecondary,
             ),
           ),
@@ -97,39 +124,77 @@ class CaraKerjaAiView extends StatelessWidget {
           AppCard(
             key: const Key('kartu-privasi'),
             tonal: true,
+            padding: const EdgeInsets.all(16),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.shield_outlined, size: 24, color: scheme.primary),
-                const SizedBox(width: 12),
+                const PastelIcon(
+                  icon: Icons.shield_outlined,
+                  color: AppColors.success,
+                ),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: Text(blokPrivasi, style: teks.bodyMedium),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Privasi Tanpa Kompromi',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        blokPrivasi,
+                        style: teks.bodyMedium?.copyWith(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // DESIGN L17 butir 6: text "Lihat kelola kategori" -> L18.
-          GestureDetector(
+          InkWell(
             key: const Key('link-kelola-kategori'),
             onTap: () => Get.toNamed<dynamic>(AppRoutes.kelolaKategori),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Obx(() => Text(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+                color: AppColors.surface,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Obx(
+                    () => Text(
                       locale.tr('ai_manage_category'),
-                      style: teks.bodyMedium?.copyWith(
+                      style: TextStyle(
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: scheme.primary,
                       ),
-                    )),
-                Icon(
-                  Icons.chevron_right,
-                  size: 16,
-                  color: scheme.primary,
-                ),
-              ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: scheme.primary,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -138,25 +203,28 @@ class CaraKerjaAiView extends StatelessWidget {
   }
 }
 
-/// Judul blok: overline 10/600 tracking +0.5 (DESIGN 3.5).
+/// Judul blok: overline 11/700 letterSpacing 0.8.
 class _Label extends StatelessWidget {
   const _Label(this.isi);
 
   final String isi;
 
   @override
-  Widget build(BuildContext context) => Text(
-        isi,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontSize: 10,
-              letterSpacing: 0.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-            ),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Text(
+          isi,
+          style: const TextStyle(
+            fontSize: 11,
+            letterSpacing: 0.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSecondary,
+          ),
+        ),
       );
 }
 
-/// Kartu langkah (DESIGN L17 butir 3): `card-tonal`, ikon 32 + judul 16/600 +
+/// Kartu langkah (DESIGN L17 butir 3): `card-tonal`, pastel icon 40x40 + judul 16/600 +
 /// isi 14. Ikon per langkah: baca / tebak / tanya.
 class _KartuLangkah extends StatelessWidget {
   const _KartuLangkah({
@@ -170,35 +238,52 @@ class _KartuLangkah extends StatelessWidget {
   final String isi;
 
   static const _ikon = <IconData>[
-    Icons.manage_search_outlined,
+    Icons.psychology_outlined,
     Icons.auto_awesome_outlined,
-    Icons.pan_tool_alt_outlined,
+    Icons.tune_outlined,
+  ];
+
+  static const _warna = <Color>[
+    Color(0xFF3B82F6),
+    Color(0xFF8B5CF6),
+    Color(0xFFF59E0B),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final teks = Theme.of(context).textTheme;
+    final idx = (langkah - 1).clamp(0, _ikon.length - 1);
 
     return AppCard(
       tonal: true,
+      padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            _ikon[(langkah - 1).clamp(0, _ikon.length - 1)],
-            size: 32,
-            color: scheme.primary,
+          PastelIcon(
+            icon: _ikon[idx],
+            color: _warna[idx],
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(judul, style: teks.titleMedium),
+                Text(
+                  judul,
+                  style: teks.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(isi, style: teks.bodyMedium),
+                Text(
+                  isi,
+                  style: teks.bodyMedium?.copyWith(
+                    height: 1.4,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -216,7 +301,13 @@ class _KartuTeks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        child: Text(isi, style: Theme.of(context).textTheme.bodyMedium),
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          isi,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                height: 1.4,
+              ),
+        ),
       );
 }
 
@@ -232,20 +323,21 @@ class _KartuDaftar extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
 
     return AppCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
+            if (i > 0) const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Container(
-                    width: 4,
-                    height: 4,
+                    width: 5,
+                    height: 5,
                     decoration: BoxDecoration(
                       color: scheme.primary,
                       shape: BoxShape.circle,
@@ -253,7 +345,12 @@ class _KartuDaftar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(items[i], style: teks.bodyMedium)),
+                Expanded(
+                  child: Text(
+                    items[i],
+                    style: teks.bodyMedium?.copyWith(height: 1.35),
+                  ),
+                ),
               ],
             ),
           ],
