@@ -3,16 +3,18 @@ import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/offline_strip.dart';
 import '../../core/widgets/page_state_view.dart';
+import '../../core/widgets/pastel_icon.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
 import '../home/ringkas_bulan.dart';
 import 'detail_transaksi_controller.dart';
 
@@ -32,7 +34,11 @@ class DetailTransaksiView extends GetView<DetailController> {
         actions: [
           IconButton(
             onPressed: () => _konfirmasiHapus(context),
-            icon: const Icon(Icons.delete_outline, size: 24),
+            icon: const Icon(
+              Icons.delete_outline,
+              size: 22,
+              color: AppColors.danger,
+            ),
             tooltip: 'Hapus',
           ),
         ],
@@ -46,7 +52,12 @@ class DetailTransaksiView extends GetView<DetailController> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.gutter,
+                16,
+                AppDimens.gutter,
+                24,
+              ),
               child: PageStateView(
                 controller: controller,
                 loading: (_) => const _SkeletonDetail(),
@@ -149,134 +160,269 @@ class _Isi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
     final baris = controller.baris!;
     final masuk = baris['jenis'] == 'masuk';
     final nominal = ((baris['nominal'] as num?) ?? 0).toInt();
     final tanggal = (baris['tanggal'] as String?) ?? '';
+    final warnaJenis = masuk ? AppColors.success : AppColors.danger;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        // Kartu nominal besar (L11 butir 2).
+        // Kartu nominal besar (L11 butir 2) - hero tonal card.
         AppCard(
+          tonal: true,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                masuk ? 'Masuk' : 'Keluar',
-                style: teks.bodySmall?.copyWith(fontSize: 12),
+              StatusPill(
+                label: masuk ? 'Masuk' : 'Keluar',
+                icon: masuk ? Icons.south_west : Icons.north_east,
+                color: warnaJenis,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 12),
               Text(
                 formatRupiah(nominal),
-                style: teks.displaySmall?.copyWith(
-                  color: masuk ? AppColors.success : AppColors.textPrimary,
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Plus Jakarta Sans',
+                  color: warnaJenis,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                jamDari(tanggal).isEmpty
-                    ? tanggalPendek(tanggal)
-                    : '${tanggalPendek(tanggal)} · ${jamDari(tanggal)}',
-                style: teks.bodySmall?.copyWith(fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Daftar properti (L11 butir 3).
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+              const SizedBox(height: 10),
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const _Label('Kategori'),
-                  const Spacer(),
-                  AppChip(
-                    label: controller.namaKategori,
-                    variant: AppChipVariant.category,
-                    warna: warnaDariHex(controller.warnaKategori),
-                    icon: ikonDariKey(controller.iconKategori ?? ''),
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    jamDari(tanggal).isEmpty
+                        ? tanggalPendek(tanggal)
+                        : '${tanggalPendek(tanggal)} · ${jamDari(tanggal)} WIB',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
-              if (controller.otomatis) ...[
-                const SizedBox(height: 4),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    controller.confidence == null
-                        ? 'dianalisis otomatis'
-                        : 'dianalisis otomatis (${(controller.confidence! * 100).round()}%)',
-                    style: teks.bodySmall?.copyWith(fontSize: 11),
-                  ),
-                ),
-              ],
               const SizedBox(height: 12),
-              const Divider(),
-              const SizedBox(height: 12),
-              _BarisNilai(label: 'Deskripsi', nilai: controller.deskripsi),
-              const SizedBox(height: 12),
-              _BarisNilai(label: 'Tanggal', nilai: tanggalPendek(tanggal)),
-              const SizedBox(height: 12),
-              _BarisNilai(label: 'Dompet', nilai: controller.namaDompet),
+              StatusPill(
+                label: 'Tersinkron dengan ${controller.namaDompet}',
+                icon: Icons.check_circle_outline,
+                color: AppColors.success,
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        AppButton(label: 'Edit Transaksi', onPressed: controller.edit),
-        const SizedBox(height: 8),
+        const SizedBox(height: 20),
+
+        // Daftar properti (L11 butir 3)
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              // Kategori
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    PastelIcon(
+                      icon: ikonDariKey(controller.iconKategori ?? ''),
+                      color: warnaDariHex(controller.warnaKategori),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Kategori',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            controller.namaKategori,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (controller.otomatis) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              controller.confidence == null
+                                  ? 'dianalisis otomatis'
+                                  : 'dianalisis otomatis (${(controller.confidence! * 100).round()}%)',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF0D9488),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(
+                indent: 56,
+                height: 1,
+                color: AppColors.border,
+              ),
+
+              // Deskripsi
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    const PastelIcon(
+                      icon: Icons.notes_outlined,
+                      color: Color(0xFF6366F1),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Deskripsi',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            controller.deskripsi.isEmpty
+                                ? '-'
+                                : controller.deskripsi,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(
+                indent: 56,
+                height: 1,
+                color: AppColors.border,
+              ),
+
+              // Tanggal
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    const PastelIcon(
+                      icon: Icons.calendar_today_outlined,
+                      color: Color(0xFF3B82F6),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Waktu Transaksi',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            tanggalPendek(tanggal),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(
+                indent: 56,
+                height: 1,
+                color: AppColors.border,
+              ),
+
+              // Dompet
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    const PastelIcon(
+                      icon: Icons.account_balance_wallet_outlined,
+                      color: Color(0xFF14B8A6),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Sumber Dana',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            controller.namaDompet,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        AppButton(
+          label: 'Edit Transaksi',
+          onPressed: controller.edit,
+        ),
+        const SizedBox(height: 10),
         AppButton(
           label: 'Hapus',
           variant: AppButtonVariant.danger,
           onPressed: () async {
             if (await _dialogHapus(context) == true) await controller.hapus();
           },
-        ),
-      ],
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.teks);
-
-  final String teks;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      teks,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: AppColors.textSecondary,
-      ),
-    );
-  }
-}
-
-class _BarisNilai extends StatelessWidget {
-  const _BarisNilai({required this.label, required this.nilai});
-
-  final String label;
-  final String nilai;
-
-  @override
-  Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(width: 96, child: _Label(label)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            nilai,
-            textAlign: TextAlign.right,
-            style: teks.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
         ),
       ],
     );
