@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
+import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/empty_state_view.dart';
@@ -64,10 +65,26 @@ class AnggaranView extends GetView<AnggaranController> {
 }
 
 /// State kosong (DESIGN L12 state): belum ada anggaran untuk periode aktif.
+/// Setelah kuis jalan ada dua aksi - "Pakai rencana kuis" (isi otomatis
+/// dari hasil kuis, T22) + "Tambah Batas" (manual seperti sekarang).
 class _Kosong extends StatelessWidget {
   const _Kosong({required this.controller});
 
   final AnggaranController controller;
+
+  /// Tombol "Pakai rencana kuis" (T22): isi t_anggaran periode aktif dari
+  /// hasil kuis lalu kasih toast. Muat ulang daftar ada di dalam helper.
+  Future<void> _pakaiRencana() async {
+    final terisi = await controller.pakaiRencanaKuis();
+    Get.snackbar(
+      'Rencana kuis',
+      terisi > 0
+          ? 'Anggaran dari rencana kuis sudah dipasang'
+          : 'Belum ada alokasi dari kuis yang bisa dipasang',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(milliseconds: 2500),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,8 +101,13 @@ class _Kosong extends StatelessWidget {
             sub: belumKuis
                 ? 'Ikuti kuis dulu, nanti batasnya ikut gaya hidupmu.'
                 : 'Tambah batas per kategori biar tahu sisa uangmu.',
-            aksiLabel: belumKuis ? 'Ikuti kuis' : 'Tambah Batas',
-            onAksi: belumKuis ? controller.keKuis : controller.bukaSheet,
+            aksiLabel: belumKuis ? 'Ikuti kuis' : 'Pakai rencana kuis',
+            onAksi: belumKuis ? controller.keKuis : _pakaiRencana,
+            aksiVariant: belumKuis
+                ? AppButtonVariant.secondary
+                : AppButtonVariant.primary,
+            aksiLabel2: belumKuis ? null : 'Tambah Batas',
+            onAksi2: belumKuis ? null : controller.bukaSheet,
           ),
         ),
         Padding(

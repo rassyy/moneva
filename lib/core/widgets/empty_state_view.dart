@@ -12,6 +12,9 @@ class EmptyStateView extends StatelessWidget {
     this.warnaIkon,
     this.aksiLabel,
     this.onAksi,
+    this.aksiVariant = AppButtonVariant.secondary,
+    this.aksiLabel2,
+    this.onAksi2,
   });
 
   final String pesan;
@@ -20,6 +23,9 @@ class EmptyStateView extends StatelessWidget {
   final Color? warnaIkon;
   final String? aksiLabel;
   final VoidCallback? onAksi;
+  final AppButtonVariant aksiVariant;
+  final String? aksiLabel2;
+  final VoidCallback? onAksi2;
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +61,18 @@ class EmptyStateView extends StatelessWidget {
               AppButton(
                 label: aksiLabel!,
                 onPressed: onAksi,
-                variant: AppButtonVariant.secondary,
+                variant: aksiVariant,
                 expand: false,
               ),
+              if (aksiLabel2 != null && onAksi2 != null) ...[
+                const SizedBox(height: 8),
+                AppButton(
+                  label: aksiLabel2!,
+                  onPressed: onAksi2,
+                  variant: AppButtonVariant.secondary,
+                  expand: false,
+                ),
+              ],
             ],
           ],
         ),

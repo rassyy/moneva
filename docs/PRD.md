@@ -271,10 +271,16 @@ SELESAI KALAU: flutter analyze 0 error | 4 state ada | navigasi back jalan
 | T19 | Validasi input semua form + error state | |
 | T20 | Export/import data JSON + mode offline strip | |
 | T21 | Pola: onboarding guard, deep link back, uji alur penuh + bugfix | penutup |
+| T22 | Rekomendasi anggaran dari hasil kuis (seed L12 + pill saran di sheet) | hibrida: dua aksi di state kosong, user tetap bisa manual |
 
 Catatan L07: alokasi anggaran dihitung dari jawaban kuis (rumus sederhana:
 total pengeluaran terprediksi dibagi proporsional ke 9 kategori, target nabung
 dipotong duluan). Bukan hasil K-Means.
+
+Catatan konflik (T22): PRD T07 dulu menulis "alokasi 6 bulan", DESIGN L07/L12
+memakai bulanan dan `t_anggaran` juga per-baris per-bulan. Keputusan: tampil
+bulanan (DESIGN.md > PRD saat konflik); rekomendasi dihitung ulang dari
+`t_jawaban_kuis` tiap dibutuhkan, tanpa tabel baru.
 
 ## 10. Git Workflow dan Definition of Done
 

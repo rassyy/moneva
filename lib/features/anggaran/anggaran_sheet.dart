@@ -128,6 +128,8 @@ class _AnggaranSheetState extends State<AnggaranSheet> {
     final teks = Theme.of(context).textTheme;
     final modeEdit = widget.controller.baris != null;
 
+    final saran = widget.controller.saranUntuk(_kategoriId);
+
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -241,6 +243,49 @@ class _AnggaranSheetState extends State<AnggaranSheet> {
                 errorText: _error,
                 helperText: 'Pemakaian kategori ini dihitung dari transaksi keluar.',
               ),
+              if (saran > 0) ...[
+                const SizedBox(height: 8),
+                // Pill saran kuis (T22): latar tema 15%, radius penuh,
+                // tinggi 24. "Pakai" cuma salin ke field - simpan tetap
+                // baca nilai yang sudah dikonfirmasi user.
+                Container(
+                  height: 24,
+                  padding: const EdgeInsets.only(left: 12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Saran kuis: ${formatRupiah(saran)} / bulan',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _ubahNominal(formatRupiah(saran)),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.fromLTRB(6, 0, 6, 0),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: const Text('Pakai'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               Row(
                 children: [
