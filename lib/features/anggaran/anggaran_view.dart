@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_card.dart';
@@ -13,6 +14,7 @@ import '../../core/widgets/offline_strip.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/page_state_view.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
 import '../home/ringkas_bulan.dart';
 import 'anggaran_controller.dart';
 import 'anggaran_model.dart';
@@ -46,7 +48,7 @@ class AnggaranView extends GetView<AnggaranController> {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 12, AppDimens.gutter, 0),
             child: PageStateView(
               controller: controller,
               loading: (_) => const _SkeletonAnggaran(),
@@ -141,14 +143,14 @@ class _Isi extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 80),
       children: [
         _ChipPeriode(controller: controller),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimens.gapBlock),
         _KartuRingkasan(ringkas: ringkas),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppDimens.gapBlock),
         _InfoAmbang(controller: controller),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimens.gapSection),
         for (final b in ringkas.baris) ...[
           _KartuKategori(controller: controller, baris: b),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDimens.gapItem),
         ],
       ],
     );
@@ -186,8 +188,7 @@ class _ChipPeriode extends StatelessWidget {
   }
 }
 
-/// Butir 2: kartu ringkasan Total / Terpakai / Sisa.
-/// Sisa negatif -> angka danger + teks "lewat".
+/// Butir 2: kartu ringkasan 3 kolom (Total / Terpakai / Sisa Saldo).
 class _KartuRingkasan extends StatelessWidget {
   const _KartuRingkasan({required this.ringkas});
 
@@ -195,29 +196,63 @@ class _KartuRingkasan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
-
     return AppCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Total batas', style: teks.bodySmall?.copyWith(fontSize: 12)),
-          const SizedBox(height: 4),
-          Text(formatRupiah(ringkas.total), style: teks.titleLarge),
-          const SizedBox(height: 12),
+          if (ringkas.lewat) ...[
+            Align(
+              alignment: Alignment.topRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  'Melebihi batas',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.danger,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           Row(
             children: [
+              Expanded(
+                child: _Kolom(
+                  label: 'Total batas',
+                  nilai: formatRupiah(ringkas.total),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 32,
+                color: AppColors.border,
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: _Kolom(
                   label: 'Terpakai',
                   nilai: formatRupiah(ringkas.terpakai),
                 ),
               ),
+              Container(
+                width: 1,
+                height: 32,
+                color: AppColors.border,
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: _Kolom(
                   label: 'Sisa',
                   nilai: formatRupiah(ringkas.sisa),
-                  warna: ringkas.lewat ? AppColors.danger : null,
+                  warna: ringkas.lewat ? AppColors.danger : AppColors.success,
                   sub: ringkas.lewat ? 'lewat' : null,
                 ),
               ),
@@ -249,20 +284,30 @@ class _Kolom extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: teks.bodySmall?.copyWith(fontSize: 12)),
-        const SizedBox(height: 2),
         Text(
-          nilai,
-          style: teks.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: warna,
+          label,
+          style: teks.bodySmall?.copyWith(
+            fontSize: 11,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            nilai,
+            style: teks.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+              color: warna ?? AppColors.textPrimary,
+            ),
           ),
         ),
         if (sub != null)
           Text(
             sub!,
             style: teks.bodySmall?.copyWith(
-              fontSize: 12,
+              fontSize: 11,
               color: warna,
               fontWeight: FontWeight.w600,
             ),
@@ -283,23 +328,57 @@ class _InfoAmbang extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     final persen = (controller.ambang * 100).floor();
 
-    return Row(
-      children: [
-        const Icon(
-          Icons.shield_outlined,
-          size: 14,
-          color: AppColors.textSecondary,
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            controller.adaProfil
-                ? 'Ambang dari profilmu $persen%'
-                : 'Ambang bawaan $persen% (profil belum ada)',
-            style: teks.bodySmall?.copyWith(fontSize: 12),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.warning_amber_rounded,
+              size: 20,
+              color: AppColors.warning,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Ambang Batas Peringatan',
+                  style: teks.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  controller.adaProfil
+                      ? 'Ambang dari profilmu $persen%'
+                      : 'Ambang bawaan $persen% (profil belum ada)',
+                  style: teks.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -332,7 +411,7 @@ class _KartuKategori extends StatelessWidget {
                   color: warna.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(ikonDariKey(baris.iconKey), size: 24, color: warna),
+                child: Icon(ikonDariKey(baris.iconKey), size: 20, color: warna),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -350,25 +429,24 @@ class _KartuKategori extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       teksPemakaianBaris(baris),
-                      style: teks.bodySmall?.copyWith(fontSize: 12),
+                      style: teks.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${baris.persen}%',
-                style: teks.bodySmall?.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: baris.lewat ? AppColors.danger : AppColors.textPrimary,
-                ),
+              StatusPill(
+                label: '${baris.persen}%',
+                color: baris.lewat ? AppColors.danger : warna,
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           ProgressAnggaran(rasio: baris.rasio, level: baris.level),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -378,18 +456,25 @@ class _KartuKategori extends StatelessWidget {
                       : 'Sisa ${formatRupiah(baris.sisa)}',
                   style: teks.bodySmall?.copyWith(
                     fontSize: 12,
-                    color: baris.lewat ? AppColors.danger : null,
+                    color: baris.lewat ? AppColors.danger : AppColors.textSecondary,
                     fontWeight:
-                        baris.lewat ? FontWeight.w600 : FontWeight.w400,
+                        baris.lewat ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
-              Text(
-                'Ubah batas',
-                style: teks.bodySmall?.copyWith(
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+              InkWell(
+                onTap: () => controller.bukaSheet(barisDipilih: baris),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: Text(
+                    'Ubah batas',
+                    style: teks.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],

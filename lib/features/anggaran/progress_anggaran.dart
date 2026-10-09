@@ -44,9 +44,9 @@ class ProgressAnggaran extends StatelessWidget {
       child: Container(
         height: tinggi,
         clipBehavior: Clip.antiAlias,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.border,
-          borderRadius: BorderRadius.all(Radius.circular(4)),
+          borderRadius: BorderRadius.circular(4),
         ),
         child: FractionallySizedBox(
           alignment: Alignment.centerLeft,
@@ -55,7 +55,10 @@ class ProgressAnggaran extends StatelessWidget {
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeInOut,
             height: tinggi,
-            color: warna(),
+            decoration: BoxDecoration(
+              color: warna(),
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ),
       ),
