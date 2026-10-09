@@ -5,6 +5,8 @@ import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/locale/locale_controller.dart';
 import '../../core/date/sekarang.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_button.dart';
@@ -49,7 +51,12 @@ class TambahTransaksiView extends GetView<TambahTransaksiController> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.gutter,
+                16,
+                AppDimens.gutter,
+                24,
+              ),
               child: PageStateView(
                 controller: controller,
                 loading: (_) => const _SkeletonForm(),
@@ -188,7 +195,6 @@ class _Form extends StatelessWidget {
             );
           }),
         ),
-        const SizedBox(height: 8),
         SizedBox(
           height: 16,
           child: Obx(() {
@@ -310,7 +316,7 @@ class _SegmentedJenis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
 
     return Obx(() {
       Widget segmen(String nilai, String label, IconData ikon) {
@@ -324,16 +330,8 @@ class _SegmentedJenis extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: aktif ? AppColors.surface : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: aktif
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x1A0F172A),
-                          blurRadius: 4,
-                          offset: Offset(0, 1),
-                        ),
-                      ]
-                    : null,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: aktif ? AppShadows.ambientSm : null,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -341,17 +339,15 @@ class _SegmentedJenis extends StatelessWidget {
                   Icon(
                     ikon,
                     size: 16,
-                    color: aktif
-                        ? Theme.of(context).colorScheme.primary
-                        : AppColors.textSecondary,
+                    color: aktif ? scheme.primary : AppColors.textSecondary,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     label,
-                    style: teks.labelLarge?.copyWith(
-                      color: aktif
-                          ? Theme.of(context).colorScheme.primary
-                          : AppColors.textSecondary,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
+                      color: aktif ? scheme.primary : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -365,8 +361,9 @@ class _SegmentedJenis extends StatelessWidget {
         height: 44,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: AppColors.border,
+          color: const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -379,8 +376,7 @@ class _SegmentedJenis extends StatelessWidget {
   }
 }
 
-/// Field nominal (88): prefix Rp, angka 24/700, keyboard angka, format titik
-/// ribuan live, error inline (5.2).
+/// Field nominal (88): prefix Rp, display 28/700, quick pills live, error inline.
 class _FieldNominal extends StatefulWidget {
   const _FieldNominal({required this.controller});
 
@@ -401,7 +397,6 @@ class _FieldNominalState extends State<_FieldNominal> {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
     final warna = Theme.of(context).colorScheme.primary;
 
     return Obx(() {
@@ -420,14 +415,19 @@ class _FieldNominalState extends State<_FieldNominal> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'NOMINAL',
-            style: teks.labelSmall?.copyWith(color: AppColors.textSecondary),
+          const Text(
+            'NOMINAL TRANSAKSI',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: AppColors.textSecondary,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Container(
-            constraints: const BoxConstraints(minHeight: 88),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            constraints: const BoxConstraints(minHeight: 80),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
@@ -435,10 +435,11 @@ class _FieldNominalState extends State<_FieldNominal> {
             ),
             child: Row(
               children: [
-                Text(
+                const Text(
                   'Rp',
-                  style: teks.displaySmall?.copyWith(
-                    fontSize: 18,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -450,13 +451,21 @@ class _FieldNominalState extends State<_FieldNominal> {
                     controller: widget.controller.nominal,
                     keyboardType: TextInputType.number,
                     onChanged: widget.controller.ubahNominal,
-                    style: teks.displaySmall,
-                    decoration: InputDecoration(
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Plus Jakarta Sans',
+                      color: AppColors.textPrimary,
+                    ),
+                    decoration: const InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
                       counterText: '',
                       hintText: '0',
-                      hintStyle: teks.displaySmall?.copyWith(
+                      hintStyle: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'Plus Jakarta Sans',
                         color: AppColors.textDisabled,
                       ),
                     ),
@@ -471,7 +480,7 @@ class _FieldNominalState extends State<_FieldNominal> {
             child: Text(
               widget.controller.errorNominal.value ?? '',
               maxLines: 1,
-              style: teks.bodySmall?.copyWith(
+              style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.danger,
               ),
