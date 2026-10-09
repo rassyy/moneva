@@ -42,6 +42,10 @@ class ProgressAnggaran extends StatelessWidget {
     return Semantics(
       label: 'Pemakaian anggaran ${(rasio * 100).floor()} persen',
       child: Container(
+        // Track harus selebar slot. FractionallySizedBox mengukur dirinya
+        // dari isi, bukan dari constraint masuk - tanpa lebar tegas, rasio 0
+        // bikin seluruh bar 0 piksel dan track `border` tak pernah kepakai.
+        width: double.infinity,
         height: tinggi,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(

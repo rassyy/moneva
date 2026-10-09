@@ -16,6 +16,7 @@ import 'package:moneva/core/widgets/main_bottom_nav.dart';
 import 'package:moneva/data/database/db_helper.dart';
 import 'package:moneva/features/anggaran/anggaran_controller.dart';
 import 'package:moneva/features/anggaran/anggaran_view.dart';
+import 'package:moneva/features/anggaran/progress_anggaran.dart';
 import 'package:moneva/features/home/ringkas_bulan.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -179,6 +180,14 @@ void main() {
     );
 
     await _tutupToast(tester);
+
+    // Regresi track bar: 5 baris kartu wajib punya progress bar terpakai,
+    // lebar penuh slot (bukan 0 piksel - bug FractionallySizedBox loose).
+    expect(find.byType(ProgressAnggaran), findsNWidgets(5));
+    expect(
+      tester.getSize(find.byType(ProgressAnggaran).first).width,
+      greaterThan(0),
+    );
 
     await expectLater(
       find.byType(AnggaranView),
