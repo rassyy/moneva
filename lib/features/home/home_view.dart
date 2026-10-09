@@ -5,17 +5,19 @@ import 'package:intl/intl.dart';
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/date/sekarang.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/bell_badge_button.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/offline_strip.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/page_state_view.dart';
+import '../../core/widgets/pastel_icon.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
 import 'donut_kategori.dart';
 import 'home_controller.dart';
 import 'ringkas_bulan.dart';
@@ -47,7 +49,7 @@ class HomeView extends GetView<HomeController> {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 16, AppDimens.gutter, 0),
             child: PageStateView(
               controller: controller,
               loading: (_) => const _SkeletonBeranda(),
@@ -134,7 +136,7 @@ class _Lonceng extends StatelessWidget {
   }
 }
 
-/// Butir 3: kartu saldo (tinggi 96, card-tonal).
+/// Butir 3: kartu saldo (tinggi 96, card-tonal dengan gradien halus).
 class _KartuSaldo extends StatelessWidget {
   const _KartuSaldo({required this.ringkas});
 
@@ -143,9 +145,18 @@ class _KartuSaldo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
 
     return AppCard(
       tonal: true,
+      gradient: LinearGradient(
+        colors: [
+          scheme.primaryContainer,
+          scheme.primaryContainer.withValues(alpha: 0.65),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -155,10 +166,26 @@ class _KartuSaldo extends StatelessWidget {
               children: [
                 Text(
                   'Sisa saldo',
-                  style: teks.bodySmall?.copyWith(fontSize: 12),
+                  style: teks.bodySmall?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Text(formatRibuan(ringkas.sisa), style: teks.displaySmall),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    formatRibuan(ringkas.sisa),
+                    maxLines: 1,
+                    style: teks.displaySmall?.copyWith(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'dari ${formatRupiah(ringkas.pemasukan)}',
@@ -168,7 +195,10 @@ class _KartuSaldo extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          AppChip(label: 'Profil: ${HomeController.profil}'),
+          StatusPill(
+            label: 'Profil: ${HomeController.profil}',
+            icon: Icons.check_circle_outline_rounded,
+          ),
         ],
       ),
     );
@@ -193,18 +223,34 @@ class _StripPeringatan extends StatelessWidget {
 
     return Container(
       height: 48,
-      padding: const EdgeInsets.only(left: 16, right: 4),
+      padding: const EdgeInsets.only(left: 14, right: 4),
       decoration: BoxDecoration(
-        color: warna.withValues(alpha: 0.15),
+        color: warna.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
-        border: bahaya ? Border.all(color: AppColors.danger) : null,
+        border: Border.all(color: warna.withValues(alpha: bahaya ? 0.6 : 0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: warna.withValues(alpha: 0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Icon(
-            bahaya ? Icons.error_outline : Icons.warning_amber_outlined,
-            size: 20,
-            color: warna,
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: warna.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              bahaya ? Icons.error_outline_rounded : Icons.warning_amber_rounded,
+              size: 16,
+              color: warna,
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -212,7 +258,10 @@ class _StripPeringatan extends StatelessWidget {
               _pesan(),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: teks.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: teks.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
           ),
           TextButton(
@@ -222,7 +271,13 @@ class _StripPeringatan extends StatelessWidget {
               minimumSize: const Size(48, 40),
               visualDensity: VisualDensity.compact,
             ),
-            child: Text('Lihat', style: teks.labelLarge),
+            child: Text(
+              'Lihat',
+              style: teks.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: warna,
+              ),
+            ),
           ),
         ],
       ),
@@ -328,8 +383,7 @@ class _BarisLabel extends StatelessWidget {
   }
 }
 
-/// Bar 5.7: tinggi 10, radius 5, latar `border`, isi warna kategori,
-/// lebar = nilai / nilai TERBESAR.
+/// Bar 5.7: tinggi 8, radius 4, latar abu-abu lembut, isi warna kategori.
 class _BarIsi extends StatelessWidget {
   const _BarIsi({required this.rasio, required this.warna});
 
@@ -339,16 +393,21 @@ class _BarIsi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 10,
+      height: 8,
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
-        color: AppColors.border,
-        borderRadius: BorderRadius.all(Radius.circular(5)),
+        color: Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.all(Radius.circular(4)),
       ),
       child: FractionallySizedBox(
         alignment: Alignment.centerLeft,
         widthFactor: rasio.clamp(0.0, 1.0),
-        child: Container(height: 10, color: warna),
+        child: Container(
+          decoration: BoxDecoration(
+            color: warna,
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
+          ),
+        ),
       ),
     );
   }
@@ -363,16 +422,16 @@ class _KartuHutang extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       onTap: controller.keHutang,
       child: Row(
         children: [
-          const Icon(
-            Icons.swap_horiz_outlined,
-            size: 24,
-            color: AppColors.textSecondary,
+          PastelIcon(
+            icon: Icons.account_balance_wallet_outlined,
+            color: scheme.primary,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -380,13 +439,21 @@ class _KartuHutang extends StatelessWidget {
               label: 'Harus terima',
               nilai: formatRupiah(controller.harusTerima),
               teks: teks,
+              warnaNilai: AppColors.success,
             ),
           ),
+          Container(
+            width: 1,
+            height: 24,
+            color: AppColors.border.withValues(alpha: 0.7),
+          ),
+          const SizedBox(width: 10),
           _NilaiHutang(
             label: 'Harus bayar',
             nilai: formatRupiah(controller.harusBayar),
             teks: teks,
             rataKanan: true,
+            warnaNilai: controller.harusBayar > 0 ? AppColors.danger : AppColors.textPrimary,
           ),
           const SizedBox(width: 4),
           const Icon(
@@ -406,12 +473,14 @@ class _NilaiHutang extends StatelessWidget {
     required this.nilai,
     required this.teks,
     this.rataKanan = false,
+    this.warnaNilai,
   });
 
   final String label;
   final String nilai;
   final TextTheme teks;
   final bool rataKanan;
+  final Color? warnaNilai;
 
   @override
   Widget build(BuildContext context) {
@@ -420,10 +489,16 @@ class _NilaiHutang extends StatelessWidget {
     return Column(
       crossAxisAlignment: rata,
       children: [
-        Text(label, style: teks.bodySmall?.copyWith(fontSize: 12)),
+        Text(
+          label,
+          style: teks.bodySmall?.copyWith(fontSize: 11, color: AppColors.textSecondary),
+        ),
         Text(
           nilai,
-          style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: teks.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: warnaNilai ?? AppColors.textPrimary,
+          ),
         ),
       ],
     );
@@ -471,6 +546,7 @@ class _KartuDonut extends StatelessWidget {
             style: teks.bodySmall?.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -553,6 +629,7 @@ class _KartuTerakhir extends StatelessWidget {
             style: teks.bodySmall?.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -603,8 +680,8 @@ class _BarisTerakhir extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 18,
-          height: 18,
+          width: 20,
+          height: 20,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: warna.withValues(alpha: 0.15),
@@ -618,7 +695,7 @@ class _BarisTerakhir extends StatelessWidget {
             color: warna,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 6),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,22 +707,24 @@ class _BarisTerakhir extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: teks.bodySmall?.copyWith(
-                  fontSize: 9,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 labelHari(transaksi['tanggal'] as String? ?? ''),
                 maxLines: 1,
-                style: teks.bodySmall?.copyWith(fontSize: 7),
+                style: teks.bodySmall?.copyWith(fontSize: 8),
               ),
             ],
           ),
         ),
+        const SizedBox(width: 4),
         Text(
           masuk ? '+${formatRibuan(nominal)}' : '-${formatRibuan(nominal)}',
           style: teks.bodySmall?.copyWith(
-            fontSize: 9,
+            fontSize: 10,
             fontWeight: FontWeight.w700,
             color: masuk ? AppColors.success : AppColors.textPrimary,
           ),
@@ -681,14 +760,14 @@ class _Isi extends StatelessWidget {
       children: [
         _KartuSaldo(ringkas: ringkas),
         if (peringatan != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDimens.gapBlock),
           _StripPeringatan(controller: controller),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimens.gapSection),
         _WidgetTopKategori(ringkas: ringkas),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimens.gapSection),
         _KartuHutang(controller: controller),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimens.gapSection),
         _DuaKartu(controller: controller),
       ],
     );
