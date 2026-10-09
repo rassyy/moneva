@@ -4,15 +4,18 @@ import 'package:get/get.dart';
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/konfirmasi_dialog.dart';
 import '../../core/widgets/offline_strip.dart';
 import '../../core/widgets/page_state_view.dart';
+import '../../core/widgets/pastel_icon.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
 import 'hutang_controller.dart';
 import 'hutang_model.dart';
 
@@ -51,7 +54,12 @@ class HutangView extends GetView<HutangController> {
           // dan error, soalnya itu satu-satunya cara pindah tab saat tabel
           // belum ada isinya.
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppDimens.gutter,
+              16,
+              AppDimens.gutter,
+              0,
+            ),
             child: Obx(
               // status dipakai supaya widget ikut rebuild saat muat ulang.
               () => _Segmented(
@@ -177,33 +185,60 @@ class _Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final arah = controller.arahAktif;
 
-    return SegmentedButton<String>(
+    Widget segmen(String nilai, String label) {
+      final terpilih = arah == nilai;
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: aktif ? () => controller.pilihArah(nilai) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            height: 36,
+            decoration: BoxDecoration(
+              color: terpilih ? AppColors.surface : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: terpilih ? AppShadows.ambientSm : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: terpilih ? FontWeight.w700 : FontWeight.w500,
+                    color: terpilih ? scheme.primary : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
       key: const Key('segmen-arah'),
-      style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
-        side: WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? scheme.surface
-              : AppColors.border,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? scheme.primary : null,
-        ),
+      height: 44,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
       ),
-      segments: const [
-        ButtonSegment(value: arahPiutang, label: Text('Harus Terima')),
-        ButtonSegment(value: arahHutang, label: Text('Harus Bayar')),
-      ],
-      selected: {controller.arahAktif},
-      onSelectionChanged: aktif ? (v) => controller.pilihArah(v.first) : null,
+      child: Row(
+        children: [
+          segmen(arahPiutang, 'Harus Terima'),
+          segmen(arahHutang, 'Harus Bayar'),
+        ],
+      ),
     );
   }
 }
 
-/// Butir 3: kartu ringkasan "Total Rp 130.000" + "{n} belum lunas".
+/// Butir 3: kartu ringkasan "Total Rp 130.000" (28/700) + "{n} belum lunas".
 /// Chip riwayat lunas muncul kalau ada yang sudah dibayar (butir 4).
 class _KartuRingkasan extends StatelessWidget {
   const _KartuRingkasan({required this.controller});
@@ -212,45 +247,67 @@ class _KartuRingkasan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
     final ringkas = controller.ringkas;
 
     return AppCard(
       tonal: true,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Total ${controller.labelTabAktif.toLowerCase()}',
-                      style: teks.bodySmall?.copyWith(fontSize: 12),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(formatRupiah(ringkas.totalSisa), style: teks.titleLarge),
-                  ],
+              Text(
+                'Total ${controller.labelTabAktif.toLowerCase()}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              Text(
-                '${ringkas.belumLunas} belum lunas',
-                style: teks.bodySmall?.copyWith(fontSize: 12),
+              StatusPill(
+                label: '${ringkas.belumLunas} belum lunas',
+                color: AppColors.warning,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            formatRupiah(ringkas.totalSisa),
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'Plus Jakarta Sans',
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.lightbulb_outline, size: 14, color: AppColors.warning),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  controller.tabTerima
+                      ? 'Piutang teman tidak mengurangi saldo dompet utama hingga ditandai lunas.'
+                      : 'Hutang ke pihak lain perlu dilunasi sebelum jatuh tempo.',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    height: 1.3,
+                  ),
+                ),
               ),
             ],
           ),
           if (ringkas.sudahLunas > 0) ...[
-            const SizedBox(height: 8),
-            AppChip(
+            const SizedBox(height: 10),
+            StatusPill(
               key: const Key('chip-sudah-lunas'),
               label: '${ringkas.sudahLunas} sudah lunas',
               icon: Icons.check_circle_outline,
-              kecil: true,
-              warna: AppColors.success,
-              variant: AppChipVariant.category,
+              color: AppColors.success,
             ),
           ],
         ],
@@ -350,11 +407,12 @@ class _BarisHutang extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final teks = Theme.of(context).textTheme;
     final chip = baris.chipJatuhTempo();
+    final warna = baris.adalahPiutang ? AppColors.success : AppColors.danger;
 
     return AppCard(
+      padding: const EdgeInsets.all(14),
       onTap: () => controller.bukaSheet(barisDipilih: baris),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,21 +420,11 @@ class _BarisHutang extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  baris.adalahPiutang
-                      ? Icons.call_received
-                      : Icons.call_made,
-                  size: 18,
-                  color: scheme.primary,
-                ),
+              PastelIcon(
+                icon: baris.adalahPiutang
+                    ? Icons.call_received
+                    : Icons.call_made,
+                color: warna,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -396,8 +444,7 @@ class _BarisHutang extends StatelessWidget {
                     Text(
                       baris.sisa == baris.nominal
                           ? 'Belum ada yang dibayar'
-                          : 'Sisa ${formatRupiah(baris.sisa)} dari '
-                              '${formatRupiah(baris.nominal)}',
+                          : 'Sisa ${formatRupiah(baris.sisa)} dari ${formatRupiah(baris.nominal)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: teks.bodySmall?.copyWith(fontSize: 12),
@@ -408,29 +455,43 @@ class _BarisHutang extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 formatRupiah(baris.nominal),
-                style: teks.bodyMedium?.copyWith(
+                style: TextStyle(
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
+                  color: warna,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
-              // Flexible: label chip panjang ("Jatuh tempo hari ini") +
-              // "Tandai lunas" harus muat di layar sempit tanpa overflow.
               Flexible(child: _ChipTempo(chip: chip)),
-              const SizedBox(width: 8),
-              GestureDetector(
+              const Spacer(),
+              InkWell(
                 key: Key('tandai-lunas-${baris.id}'),
                 onTap: () => _konfirmasiLunas(context, controller, baris),
-                child: Text(
-                  'Tandai lunas',
-                  maxLines: 1,
-                  style: teks.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w600,
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.success.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.check, size: 12, color: AppColors.success),
+                      SizedBox(width: 4),
+                      Text(
+                        'Tandai lunas',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.success,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
