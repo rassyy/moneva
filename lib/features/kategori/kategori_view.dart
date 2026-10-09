@@ -3,12 +3,15 @@ import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 import '../../core/utils/ikon_kategori.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/error_state_view.dart';
 import '../../core/widgets/konfirmasi_dialog.dart';
 import '../../core/widgets/offline_strip.dart';
 import '../../core/widgets/page_state_view.dart';
+import '../../core/widgets/pastel_icon.dart';
 import '../../core/widgets/skeleton.dart';
 import '../home/ringkas_bulan.dart' show warnaDariHex;
 import 'kategori_controller.dart';
@@ -52,7 +55,12 @@ class KategoriView extends GetView<KategoriController> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.gutter,
+                16,
+                AppDimens.gutter,
+                16,
+              ),
               child: PageStateView(
                 controller: controller,
                 loading: (_) => const _SkeletonKategori(),
@@ -105,25 +113,32 @@ class _Isi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final teks = theme.textTheme;
     final daftar = controller.daftar;
 
     return ListView(
       key: const Key('daftar-kategori'),
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 40),
       children: [
-        // Grup 1: kategori bawaan (overline).
-        Text('Kategori bawaan', style: teks.labelSmall),
-        const SizedBox(height: 8),
+        // Grup 1: Kategori bawaan
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 8),
+          child: Text(
+            'Kategori bawaan',
+            style: teks.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
         for (final b in daftar.bawaan) ...[
           _BarisKategoriBawaan(controller: controller, baris: b),
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 4),
-        // Keterangan wajib di bawah grup bawaan (DESIGN L18 butir 2).
         Text(
-          'Kategori bawaan tidak bisa dihapus karena dipakai label analisis '
-          'otomatis.',
+          'Kategori bawaan tidak bisa dihapus karena dipakai label analisis otomatis.',
           style: teks.bodySmall?.copyWith(
             fontSize: 12,
             color: AppColors.textSecondary,
@@ -131,29 +146,38 @@ class _Isi extends StatelessWidget {
         ),
         const SizedBox(height: 24),
 
-        // Grup 2: kategori custom + counter (DESIGN L18 butir 3 dan 5).
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Text('Kategori kamu', style: teks.labelSmall),
-            ),
-            Text(
-              daftar.counter,
-              style: teks.bodySmall?.copyWith(
-                fontSize: 12,
-                color: AppColors.textSecondary,
+        // Grup 2: Kategori kamu + counter
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  'Kategori kamu',
+                  style: teks.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ),
-            ),
-          ],
+              Text(
+                daftar.counter,
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
         if (daftar.custom.isEmpty)
           _KosongCustom(controller: controller)
         else
           for (final c in daftar.custom) ...[
             _BarisKategoriCustom(controller: controller, baris: c),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
           ],
         if (daftar.batasTercapai) ...[
           const SizedBox(height: 4),
@@ -181,13 +205,8 @@ class _KosongCustom extends StatelessWidget {
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -233,9 +252,8 @@ class _KosongCustom extends StatelessWidget {
   }
 }
 
-/// Baris kategori bawaan (tinggi 64): chip warna + ikon 24 + nama 14/600 +
-/// toggle mata. Tidak ada tombol hapus dan tidak ada pensil rename
-/// (kartu task T16: bawaan hanya bisa disembunyikan).
+/// Baris kategori bawaan (tinggi 64): pastel icon 40x40 + nama 14/600 +
+/// toggle mata.
 class _BarisKategoriBawaan extends StatelessWidget {
   const _BarisKategoriBawaan({required this.controller, required this.baris});
 
@@ -246,6 +264,10 @@ class _BarisKategoriBawaan extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Baris(
       baris: baris,
+      subJudul: const Text(
+        'Bawaan Sistem',
+        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+      ),
       onTap: null,
       trailing: IconButton(
         key: Key('toggle-bawaan-${baris.id}'),
@@ -254,7 +276,7 @@ class _BarisKategoriBawaan extends StatelessWidget {
           baris.isHidden
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
-          size: 24,
+          size: 20,
         ),
         color: baris.isHidden ? AppColors.textDisabled : AppColors.textSecondary,
         tooltip: baris.isHidden ? 'Tampilkan di picker' : 'Sembunyikan dari picker',
@@ -263,8 +285,8 @@ class _BarisKategoriBawaan extends StatelessWidget {
   }
 }
 
-/// Baris kategori custom (tinggi 64): chip warna + ikon 24 + nama 14/600 +
-/// chip kata kunci (maks 3, sisanya "+n") + ikon pensil + hapus `danger`.
+/// Baris kategori custom (tinggi 64): pastel icon 40x40 + nama 14/600 +
+/// chip kata kunci + pensil + hapus `danger`.
 class _BarisKategoriCustom extends StatelessWidget {
   const _BarisKategoriCustom({required this.controller, required this.baris});
 
@@ -273,59 +295,77 @@ class _BarisKategoriCustom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
     final tampil = baris.kataKunci.take(3).toList();
     final sisa = baris.kataKunci.length - tampil.length;
 
     return _Baris(
       baris: baris,
+      subJudul: baris.kataKunci.isNotEmpty
+          ? Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (final k in tampil)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        k,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  if (sisa > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '+$sisa',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          : Text(
+              '${baris.jumlahTransaksi} transaksi',
+              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            ),
       onTap: () => controller.bukaSheet(barisDipilih: baris),
-      trailing: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                key: Key('ubah-kategori-${baris.id}'),
-                onPressed: () =>
-                    controller.bukaSheet(barisDipilih: baris),
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                color: AppColors.textSecondary,
-                tooltip: 'Ubah kategori',
-                visualDensity: VisualDensity.compact,
-              ),
-              IconButton(
-                key: Key('hapus-kategori-${baris.id}'),
-                onPressed: () => _konfirmasiHapus(context, controller, baris),
-                icon: const Icon(Icons.delete_outline, size: 20),
-                color: AppColors.danger,
-                tooltip: 'Hapus kategori',
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
+          IconButton(
+            key: Key('ubah-kategori-${baris.id}'),
+            onPressed: () =>
+                controller.bukaSheet(barisDipilih: baris),
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            color: AppColors.textSecondary,
+            tooltip: 'Ubah kategori',
+            visualDensity: VisualDensity.compact,
           ),
-          Wrap(
-            spacing: 4,
-            children: [
-              for (final k in tampil)
-                Text(
-                  k,
-                  style: teks.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              if (sisa > 0)
-                Text(
-                  '+$sisa',
-                  style: teks.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-            ],
+          IconButton(
+            key: Key('hapus-kategori-${baris.id}'),
+            onPressed: () => _konfirmasiHapus(context, controller, baris),
+            icon: const Icon(Icons.delete_outline, size: 18),
+            color: AppColors.danger,
+            tooltip: 'Hapus kategori',
+            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -389,12 +429,18 @@ class _BarisKategoriCustom extends StatelessWidget {
   }
 }
 
-/// Kerangka baris L18 (tinggi 64): chip warna + ikon 24 + nama 14/600.
+/// Kerangka baris L18: pastel icon 40x40 + nama 14/600 + subjudul/meta.
 class _Baris extends StatelessWidget {
-  const _Baris({required this.baris, required this.trailing, this.onTap});
+  const _Baris({
+    required this.baris,
+    required this.trailing,
+    this.subJudul,
+    this.onTap,
+  });
 
   final BarisKategori baris;
   final Widget? trailing;
+  final Widget? subJudul;
   final VoidCallback? onTap;
 
   @override
@@ -402,67 +448,58 @@ class _Baris extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     final warna = warnaDariHex(baris.warna);
 
-    return Container(
-      height: 64,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      onTap: onTap,
+      child: Row(
+        children: [
+          PastelIcon(
+            icon: ikonDariKey(baris.iconKey),
+            color: warna,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                // Chip warna kategori (FIXED per DESIGN 3.4).
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: warna,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Icon(
-                  ikonDariKey(baris.iconKey),
-                  size: 24,
-                  color: warna,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    baris.nama,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: teks.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: baris.isHidden
-                          ? AppColors.textDisabled
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                if (baris.isHidden)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text(
-                      'Disembunyikan',
-                      style: teks.bodySmall?.copyWith(
-                        fontSize: 12,
-                        color: AppColors.textDisabled,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        baris.nama,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: teks.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: baris.isHidden
+                              ? AppColors.textDisabled
+                              : AppColors.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                ?trailing,
+                    if (baris.isHidden)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: Text(
+                          'Disembunyikan',
+                          style: teks.bodySmall?.copyWith(
+                            fontSize: 11,
+                            color: AppColors.textDisabled,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                if (subJudul != null) ...[
+                  const SizedBox(height: 2),
+                  subJudul!,
+                ],
               ],
             ),
           ),
-        ),
+          ?trailing,
+        ],
       ),
     );
   }
