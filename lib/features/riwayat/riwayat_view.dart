@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/empty_state_view.dart';
@@ -41,16 +43,16 @@ class RiwayatView extends GetView<RiwayatController> {
               : const SizedBox.shrink(),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 16, AppDimens.gutter, 0),
           child: _BarisCari(controller: controller),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 12, AppDimens.gutter, 0),
           child: _ChipFilter(controller: controller),
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 8, AppDimens.gutter, 0),
             child: PageStateView(
               controller: controller,
               loading: (_) => const SkeletonList(jumlah: 6),
@@ -172,11 +174,12 @@ class _BarisCari extends StatelessWidget {
 
     return Container(
       height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.ambientSm,
       ),
       child: Row(
         children: [
