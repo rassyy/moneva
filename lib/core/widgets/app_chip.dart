@@ -35,7 +35,7 @@ class AppChip extends StatelessWidget {
     Color tulis;
     switch (variant) {
       case AppChipVariant.neutral:
-        latar = AppColors.border;
+        latar = AppColors.surface;
         tulis = AppColors.textPrimary;
       case AppChipVariant.selected:
         latar = scheme.primary;
@@ -49,8 +49,8 @@ class AppChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 16, color: tulis),
-          const SizedBox(width: 6),
+          Icon(icon, size: 14, color: tulis),
+          const SizedBox(width: 5),
         ],
         Text(
           label,
@@ -58,7 +58,7 @@ class AppChip extends StatelessWidget {
             fontSize: 12,
             color: tulis,
             fontWeight: variant == AppChipVariant.neutral
-                ? FontWeight.w400
+                ? FontWeight.w500
                 : FontWeight.w600,
           ),
         ),
@@ -78,6 +78,9 @@ class AppChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: latar,
         borderRadius: BorderRadius.circular(999),
+        border: variant == AppChipVariant.neutral
+            ? Border.all(color: AppColors.border.withValues(alpha: 0.8))
+            : null,
       ),
       // Tanpa Center/alignment: Container jadi selebar isi (Row min).
       // Center bikin chip melebar sampai batas constraints - salah di Wrap.

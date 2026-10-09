@@ -34,7 +34,8 @@ class ShellView extends GetView<ShellController> {
           onPressed: controller.tambahTransaksi,
           backgroundColor: warna.primary,
           foregroundColor: warna.onPrimary,
-          elevation: 4,
+          elevation: 5,
+          shape: const CircleBorder(),
           tooltip: 'Tambah Transaksi',
           child: const Icon(Icons.add, size: 28),
         );

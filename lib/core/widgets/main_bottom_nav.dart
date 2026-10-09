@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../locale/locale_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_shadows.dart';
 
 class MonevaBottomNav extends StatelessWidget {
   const MonevaBottomNav({super.key, required this.index, required this.onPilih});
@@ -37,9 +38,10 @@ class MonevaBottomNav extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.only(bottom: paddingBawah),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+        border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: 0.6))),
+        boxShadow: AppShadows.navShadow,
       ),
       child: Obx(() {
         final locale = Get.find<LocaleController>();
