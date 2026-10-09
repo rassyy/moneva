@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_chip.dart';
@@ -72,7 +73,7 @@ class _SkeletonProfil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 16, AppDimens.gutter, 0),
       child: ListView(
         children: const [
           SkeletonKartu(tinggi: 96),
@@ -95,9 +96,15 @@ class _Isi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final headerLabelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+          color: AppColors.textSecondary,
+        );
+
     return ListView(
       key: const Key('daftar-profil'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+      padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 16, AppDimens.gutter, 80),
       children: [
         _KartuHeader(controller: controller),
         const SizedBox(height: 12),
@@ -105,7 +112,7 @@ class _Isi extends StatelessWidget {
         const SizedBox(height: 12),
         _KartuDompet(controller: controller),
         const SizedBox(height: 20),
-        Text('Pengaturan', style: Theme.of(context).textTheme.labelSmall),
+        Text('Pengaturan', style: headerLabelStyle),
         const SizedBox(height: 8),
         AppCard(
           padding: EdgeInsets.zero,
@@ -114,6 +121,8 @@ class _Isi extends StatelessWidget {
               _Baris(
                 ikon: Icons.palette_outlined,
                 label: 'Tema Warna',
+                warnaIkon: const Color(0xFF8B5CF6),
+                warnaLatarIkon: const Color(0xFFF5F3FF),
                 trailing: Obx(() => _Nilai(controller.tema.palet.nama)),
                 onTap: controller.keTema,
               ),
@@ -121,6 +130,8 @@ class _Isi extends StatelessWidget {
               _Baris(
                 ikon: Icons.language,
                 label: 'Bahasa Tampilan',
+                warnaIkon: const Color(0xFF3B82F6),
+                warnaLatarIkon: const Color(0xFFEFF6FF),
                 trailing: Obx(() => _Nilai(controller.locale.namaSingkat())),
                 onTap: controller.keBahasa,
               ),
@@ -128,6 +139,8 @@ class _Isi extends StatelessWidget {
               _Baris(
                 ikon: Icons.notifications_outlined,
                 label: 'Notifikasi',
+                warnaIkon: const Color(0xFFF59E0B),
+                warnaLatarIkon: const Color(0xFFFFFBEB),
                 trailing: Obx(
                   () => Switch(
                     value: controller.notifikasi.value,
@@ -139,7 +152,7 @@ class _Isi extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text('Lainnya', style: Theme.of(context).textTheme.labelSmall),
+        Text('Lainnya', style: headerLabelStyle),
         const SizedBox(height: 8),
         AppCard(
           padding: EdgeInsets.zero,
@@ -148,18 +161,24 @@ class _Isi extends StatelessWidget {
               _Baris(
                 ikon: Icons.account_balance_wallet_outlined,
                 label: 'Kelola Dompet',
+                warnaIkon: const Color(0xFF14B8A6),
+                warnaLatarIkon: const Color(0xFFF0FDFA),
                 onTap: controller.keDompet,
               ),
               const _Pembatas(),
               _Baris(
                 ikon: Icons.category_outlined,
                 label: 'Kelola Kategori',
+                warnaIkon: const Color(0xFFF97316),
+                warnaLatarIkon: const Color(0xFFFFF7ED),
                 onTap: controller.keKategori,
               ),
               const _Pembatas(),
               _Baris(
                 ikon: Icons.auto_awesome_outlined,
                 label: 'Cara Kerja AI',
+                warnaIkon: const Color(0xFF8B5CF6),
+                warnaLatarIkon: const Color(0xFFF5F3FF),
                 onTap: controller.keCaraAi,
               ),
               const _Pembatas(),
@@ -168,12 +187,16 @@ class _Isi extends StatelessWidget {
                 key: const Key('baris-cadangan'),
                 ikon: Icons.save_alt_outlined,
                 label: 'Cadangan Data',
+                warnaIkon: const Color(0xFF6366F1),
+                warnaLatarIkon: const Color(0xFFEEF2FF),
                 onTap: controller.keCadangan,
               ),
               const _Pembatas(),
               _Baris(
                 ikon: Icons.replay,
                 label: 'Ulangi Kuis',
+                warnaIkon: const Color(0xFF0EA5E9),
+                warnaLatarIkon: const Color(0xFFF0F9FF),
                 onTap: () => _konfirmasiUlangKuis(context, controller),
               ),
               const _Pembatas(),
@@ -181,12 +204,14 @@ class _Isi extends StatelessWidget {
                 ikon: Icons.logout,
                 label: 'Keluar',
                 warnaTeks: AppColors.danger,
+                warnaIkon: AppColors.danger,
+                warnaLatarIkon: const Color(0xFFFEF2F2),
                 onTap: () => _konfirmasiKeluar(context, controller),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Text(
           _footer,
           textAlign: TextAlign.center,
@@ -229,7 +254,7 @@ class _Isi extends StatelessWidget {
 }
 
 /// Butir 1: kartu header tinggi 96 - avatar bulat 56 (inisial, latar
-/// `primary-container`) + nama 16/600 + email 12 `text-secondary`.
+/// `primary-container`) + nama 16/700 + email 12 `text-secondary`.
 class _KartuHeader extends StatelessWidget {
   const _KartuHeader({required this.controller});
 
@@ -247,14 +272,18 @@ class _KartuHeader extends StatelessWidget {
             width: 56,
             height: 56,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF0FDFA),
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
             ),
             child: Obx(
               () => Text(
                 controller.inisial.value,
-                style: teks.titleLarge?.copyWith(color: scheme.primary),
+                style: teks.titleLarge?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -268,7 +297,9 @@ class _KartuHeader extends StatelessWidget {
                     controller.nama.value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: teks.titleMedium,
+                    style: teks.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -348,20 +379,40 @@ class _KartuDompet extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          const Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 24,
-            color: AppColors.textSecondary,
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDFA),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.account_balance_wallet_outlined,
+              size: 20,
+              color: Color(0xFF14B8A6),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Dompet', style: teks.bodySmall?.copyWith(fontSize: 12)),
                 Text(
-                  '${controller.jumlahDompet.value} dompet aktif',
-                  style: teks.titleSmall,
+                  'Dompet',
+                  style: teks.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Obx(
+                  () => Text(
+                    '${controller.jumlahDompet.value} dompet aktif',
+                    style: teks.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -371,11 +422,19 @@ class _KartuDompet extends StatelessWidget {
             children: [
               Text(
                 'Total saldo awal',
-                style: teks.bodySmall?.copyWith(fontSize: 12),
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
-              Text(
-                formatRupiah(controller.totalDompet.value),
-                style: teks.titleSmall,
+              const SizedBox(height: 2),
+              Obx(
+                () => Text(
+                  formatRupiah(controller.totalDompet.value),
+                  style: teks.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -394,6 +453,8 @@ class _Baris extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.warnaTeks,
+    this.warnaIkon,
+    this.warnaLatarIkon,
   });
 
   final IconData ikon;
@@ -401,10 +462,18 @@ class _Baris extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final Color? warnaTeks;
+  final Color? warnaIkon;
+  final Color? warnaLatarIkon;
 
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
+    final isDanger = warnaTeks == AppColors.danger;
+    final iconColor = warnaTeks ?? warnaIkon ?? AppColors.textSecondary;
+    final bgColor = warnaLatarIkon ??
+        (isDanger
+            ? AppColors.danger.withValues(alpha: 0.12)
+            : iconColor.withValues(alpha: 0.1));
 
     return SizedBox(
       height: 56,
@@ -414,19 +483,35 @@ class _Baris extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Icon(ikon, size: 24, color: warnaTeks ?? AppColors.textSecondary),
-              const SizedBox(width: 12),
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  ikon,
+                  size: 20,
+                  color: iconColor,
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   label,
-                  style: teks.bodyMedium?.copyWith(color: warnaTeks),
+                  style: teks.bodyMedium?.copyWith(
+                    color: warnaTeks,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               ?trailing,
               if (trailing == null)
                 const Icon(
                   Icons.chevron_right,
-                  size: 16,
+                  size: 20,
                   color: AppColors.textSecondary,
                 ),
             ],
@@ -449,12 +534,12 @@ class _Nilai extends StatelessWidget {
       children: [
         Text(
           teks,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13),
         ),
         const SizedBox(width: 4),
         const Icon(
           Icons.chevron_right,
-          size: 16,
+          size: 20,
           color: AppColors.textSecondary,
         ),
       ],
@@ -467,6 +552,10 @@ class _Pembatas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(indent: 52, height: 1);
+    return const Divider(
+      indent: AppDimens.dividerIndent,
+      height: 1,
+      color: AppColors.border,
+    );
   }
 }
