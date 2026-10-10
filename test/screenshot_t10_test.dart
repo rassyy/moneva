@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 import 'package:moneva/core/bindings/app_binding.dart';
+import 'package:moneva/core/date/sekarang.dart';
 import 'package:moneva/core/routes/app_pages.dart';
 import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/theme/app_theme.dart';
@@ -17,6 +18,13 @@ import 'package:moneva/data/database/db_helper.dart';
 import 'package:moneva/features/shell/shell_view.dart';
 import 'package:moneva/features/transaksi/detail_transaksi_view.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+/// Tanggal tetap buat golden L10/L11 (10 Okt 2026, 14.00 - semua contoh
+/// transaksi sudah lewat jam itu). Dulu test ini jalan dengan jam sistem:
+/// tanggal absolut di layar ikut hari laptop -> gagal tiap ganti hari,
+/// dan dua golden t10 sempat tersimpan dengan epoch beda hari. Pola sama
+/// dengan kunci di screenshot_t14_test.dart.
+final DateTime _tanggalTetap = DateTime(2026, 10, 10, 14);
 
 late DbHelper helper;
 
@@ -50,7 +58,7 @@ void _abaikanMissingPlugin() {
 String _dua(int n) => n.toString().padLeft(2, '0');
 
 String _tanggal(int hari, String jam) {
-  final t = DateTime.now().subtract(Duration(days: hari));
+  final t = sekarang().subtract(Duration(days: hari));
   return '${t.year}-${_dua(t.month)}-${_dua(t.day)}T$jam';
 }
 
@@ -140,6 +148,10 @@ void main() {
   });
 
   setUp(() async {
+    // Kunci jam dulu: data contoh + tanggal di layar harus tetap di 9 Okt
+    // 2026 biar golden ga berubah tiap ganti hari (lihat _tanggalTetap).
+    kunciTanggal(_tanggalTetap);
+    addTearDown(lepasKunciTanggal);
     helper = await DbHelper.open(path: inMemoryDatabasePath);
     Get.put<DbHelper>(helper);
     await helper.userDao.tamu();
