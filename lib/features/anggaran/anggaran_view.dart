@@ -88,7 +88,9 @@ class _Kosong extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final belumKuis = !controller.adaProfil;
+    // Gerbang T22 ikut jawaban kuis, bukan profil K-Means - di emulator
+    // profil kadang tak tersimpan walau kuis selesai, aksi tetap harus ada.
+    final belumKuis = !controller.adaJawabanKuis;
 
     return Column(
       children: [

@@ -721,7 +721,7 @@ void main() {
 
     testWidgets('kosong tapi kuis sudah jalan: dua aksi, bukan Ikuti kuis',
         (tester) async {
-      await _profil(0.75);
+      await _isiJawabanKuis();
       await _pumpApp(tester);
       await _tungguMuat(tester);
       await _bukaTabAnggaran(tester);
@@ -732,7 +732,7 @@ void main() {
       expect(find.text('Ikuti kuis'), findsNothing);
     });
 
-    testWidgets('kosong tanpa profil: tombol Ikuti kuis -> L04, back jalan',
+    testWidgets('kosong tanpa kuis: tombol Ikuti kuis -> L04, back jalan',
         (tester) async {
       await _pumpApp(tester);
       await _tungguMuat(tester);

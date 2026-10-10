@@ -41,8 +41,14 @@ class AnggaranController extends PageStateController {
   /// Ambang waspada hasil baca t_profil_keuangan (fallback 0.75).
   double ambang = kAmangWaspadaBawaan;
 
-  /// true kalau t_profil_keuangan user ada (kuis sudah pernah jalan).
+  /// true kalau t_profil_keuangan user ada (hasil K-Means tersimpan).
   bool adaProfil = false;
+
+  /// true kalau user sudah pernah isi kuis (ada t_jawaban_kuis) - gerbang
+  /// aksi "Pakai rencana kuis" (T22). Sengaja beda dari [adaProfil]:
+  /// simpan profil K-Means bisa gagal (model belum termuat), tapi
+  /// rekomendasi tetap bisa dihitung dari jawaban.
+  bool adaJawabanKuis = false;
 
   /// Kategori lengkap (bawaan + custom) buat sheet tambah batas.
   List<Map<String, Object?>> kategoriOpsi = const [];
@@ -81,6 +87,8 @@ class AnggaranController extends PageStateController {
     ];
 
     saranKuis = await _hitungSaran(db, userId!);
+    adaJawabanKuis =
+        (await db.jawabanKuisDao.byUser(userId!)).isNotEmpty;
 
     final profil = await db.profilKeuanganDao.byUser(userId!);
     adaProfil = profil != null;
