@@ -43,6 +43,7 @@ import 'package:moneva/data/database/db_helper.dart';
 import 'package:moneva/features/anggaran/anggaran_view.dart';
 import 'package:moneva/features/kategori/kategori_view.dart';
 import 'package:moneva/features/onboarding/hasil_rencana_view.dart';
+import 'package:moneva/features/onboarding/kuis_pertanyaan.dart';
 import 'package:moneva/features/onboarding/login_view.dart';
 import 'package:moneva/features/onboarding/pilih_status_view.dart';
 import 'package:moneva/features/profil/profil_view.dart';
@@ -299,8 +300,10 @@ Future<String> _periode() async {
 /// Tanggal hari ini dalam format kolom t_transaksi.
 Future<String> _hariIni() async => sekarang().toIso8601String();
 
-/// Siapkan akun login (email + hash sandi) yang sudah lewat L03 - buat alur
-/// yang tidak menguji onboarding.
+/// Siapkan akun login (email + hash sandi) yang sudah lewat L03 + kuis
+/// L04 lengkap - buat alur yang tidak menguji onboarding. Sejak splash
+/// guard Tahap 3, kuis belum lengkap -> splash melempar ke kuis, bukan
+/// Beranda, jadi kuisnya wajib beres biar _bukaDariSplash tetap ke L08.
 Future<int> _siapkanSesiAkun() async {
   final uid = await helper.userDao.daftar(
     email: 'rani@kampus.ac.id',
@@ -308,6 +311,14 @@ Future<int> _siapkanSesiAkun() async {
     nama: 'Rani',
   );
   await helper.userDao.simpanStatus(uid, 'mahasiswa');
+  for (final p in kuisSemua) {
+    await helper.jawabanKuisDao.simpan(
+      uid,
+      p.kode,
+      nominal: p.tipe == KuisTipe.nominal ? 10000 : null,
+      pilihan: p.tipe == KuisTipe.nominal ? null : p.opsi.first,
+    );
+  }
   return uid;
 }
 

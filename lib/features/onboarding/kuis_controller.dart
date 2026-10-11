@@ -98,9 +98,7 @@ class KuisController extends PageStateController {
     return null;
   }
 
-  bool _sudahJawab(KuisPertanyaan p) => p.tipe == KuisTipe.nominal
-      ? jawaban.nominal.containsKey(p.kode)
-      : jawaban.pilihan.containsKey(p.kode);
+  bool _sudahJawab(KuisPertanyaan p) => sudahDijawab(p, jawaban);
 
   void _isiInputDariSimpanan() {
     final p = aktif;

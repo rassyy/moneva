@@ -220,3 +220,19 @@ KuisPertanyaan pertanyaanDari(String kode) =>
 /// Soal yang tampil untuk kombinasi jawaban ini, urut Q1..Q12.
 List<KuisPertanyaan> kuisTampil(JawabanKuis jawaban) =>
     kuisSemua.where((p) => p.cocok(jawaban)).toList();
+
+/// Soal sudah punya baris jawaban. Q5/Q12 yang dilewati tetap tersimpan
+/// (teks kosong) dan dihitung terjawab - lihat KuisController.lewati.
+bool sudahDijawab(KuisPertanyaan p, JawabanKuis jawaban) =>
+    p.tipe == KuisTipe.nominal
+        ? jawaban.nominal.containsKey(p.kode)
+        : jawaban.pilihan.containsKey(p.kode);
+
+/// Kuis onboarding lengkap untuk kombinasi jawaban ini: semua soal yang
+/// tampil (ikut conditional Q3/Q6/Q9) sudah terjawab. Dipakai splash
+/// guard (fix Tahap 3) supaya force-stop di tengah kuis dilanjutkan,
+/// bukan dilempar ke Beranda.
+bool kuisLengkap(JawabanKuis jawaban) {
+  final tampil = kuisTampil(jawaban);
+  return tampil.isNotEmpty && tampil.every((p) => sudahDijawab(p, jawaban));
+}
