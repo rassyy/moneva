@@ -258,6 +258,40 @@ void main() {
     });
   });
 
+  group('fix Tahap 3: profil tetap tersimpan saat AI gagal', () {
+    Future<int> isiJawaban() async {
+      final userId = await helper.userDao.tamu();
+      await helper.userDao.simpanStatus(userId, 'mahasiswa');
+      for (final e in jawabanContoh().nominal.entries) {
+        await helper.jawabanKuisDao.simpan(userId, e.key, nominal: e.value);
+      }
+      for (final e in jawabanContoh().pilihan.entries) {
+        await helper.jawabanKuisDao.simpan(userId, e.key, pilihan: e.value);
+      }
+      return userId;
+    }
+
+    test('AI gagal: satu profil fallback tetap tersimpan', () async {
+      final userId = await isiJawaban();
+      final controller = HasilRencanaController()
+        ..profilUji = (_) => throw StateError('K-Means sengaja gagal');
+
+      expect(await controller.ambilData(), isTrue);
+
+      final profil = await helper.profilKeuanganDao.byUser(userId);
+      expect(profil, isNotNull, reason: 'AI gagal tidak boleh melewati simpan');
+      expect(profil!['hasil_kmeans'], HasilRencanaController.toneBawaan);
+      expect(
+        (profil['skor_sensitivitas'] as num).toDouble(),
+        HasilRencanaController.skorSensitivitasBawaan,
+      );
+      expect(
+        await helper.db.query('t_profil_keuangan', where: 'user_id = ?', whereArgs: [userId]),
+        hasLength(1),
+      );
+    });
+  });
+
   // Regresi bug yang ketemu pas uji alur penuh T21.
   group('T21 regresi alur penuh', () {
     // Lebar HP 500 (sama seperti alur E2E T21) - di lebar tes default 800

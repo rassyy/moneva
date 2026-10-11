@@ -42,6 +42,12 @@ class HasilRencanaController extends PageStateController {
   /// hasil K-Means mengalir lewat DB, bukan lewat teks chip ini.
   static const namaProfil = 'Seimbang';
 
+
+  /// Ambang default (DESIGN L12) + tone netral - dipakai saat K-Means
+  /// gagal supaya profil TETAP tersimpan (fix Tahap 3, lihat
+  /// [_profilDenganKMeans]).
+  static const double skorSensitivitasBawaan = 0.75;
+  static const String toneBawaan = 'menengah';
   @override
   Future<bool> ambilData() async {
     if (!Get.isRegistered<DbHelper>()) {
@@ -73,29 +79,42 @@ class HasilRencanaController extends PageStateController {
 
   /// Hitung profil K-Means lalu simpan ke t_profil_keuangan (T18).
   ///
-  /// Gagal (model tidak termuat, mis. di test host) bukan kondisi fatal -
-  /// L07 tetap tampil, L12 jatuh ke ambang bawaan.
+  /// Gagal (K-Means tak termuat / kegagalan tak terduga) BUKAN alasan
+  /// melewatkan simpan (fix Tahap 3 - bug: AI gagal -> t_profil_keuangan
+  /// 0 baris -> gerbang L12 tak tercapai, "Pakai rencana kuis" + pill
+  /// saran tak bisa dipakai). Kalau K-Means gagal, profil tetap
+  /// disimpan dengan ambang bawaan + tone default, supaya L12 bisa
+  /// membedakan "profil ada tapi default" vs "profil belum ada".
   Future<void> _profilDenganKMeans(DbHelper db, int userId) async {
+    double skor;
+    String nada;
     try {
       final fitur = fiturKmeans(jawaban);
       final profil = profilUji != null
           ? profilUji!(fitur)
           : (await _muatAi()).profilDariJawaban(fitur);
+      skor = profil.sensitivity;
+      nada = profil.tone;
+    } catch (_) {
+      skor = skorSensitivitasBawaan;
+      nada = toneBawaan;
+    }
 
-      skorSensitivitas = profil.sensitivity;
-      tone = profil.tone;
+    skorSensitivitas = skor;
+    tone = nada;
 
+    try {
       // hasil_kmeans = tone saja. Label klaster tidak pernah masuk DB.
       await db.profilKeuanganDao.simpan(
         userId: userId,
-        hasilKmeans: profil.tone,
-        skorSensitivitas: profil.sensitivity,
+        hasilKmeans: nada,
+        skorSensitivitas: skor,
         batasAmanPerBulan: rencana?.sisaDialokasikan ?? 0,
         targetNabung: rencana?.targetNabung ?? 0,
       );
     } catch (_) {
-      skorSensitivitas = null;
-      tone = null;
+      // Kegagalan DB tetap bukan fatal buat L07: L12 jatuh ke ambang
+      // bawaan seperti perilaku lama.
     }
   }
 
