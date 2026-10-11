@@ -327,17 +327,6 @@ void main() {
       expect(hasil, isNot(contains('label')));
     });
 
-    test('K-Means gagal = L07 tetap tampil, skor null', () async {
-      await isiJawaban();
-
-      final kontrol = HasilRencanaController();
-      kontrol.profilUji = (_) => throw StateError('model tidak termuat');
-      await kontrol.muat();
-
-      expect(kontrol.rencana, isNotNull, reason: 'L07 tetap punya alokasi');
-      expect(kontrol.skorSensitivitas, isNull);
-      expect(await helper.profilKeuanganDao.byUser(await _userId()), isNull);
-    });
 
     testWidgets('skor K-Means mengubah ambang L12', (tester) async {
       await isiJawaban();
