@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../core/state/badge_bell_controller.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../data/database/db_helper.dart';
+import '../anggaran/anggaran_controller.dart';
 import '../home/ringkas_bulan.dart';
 import '../shell/shell_controller.dart';
 import 'peringatan_model.dart';
@@ -126,14 +127,26 @@ class PeringatanController extends PageStateController {
   /// Tap item -> tandai dibaca + buka L12 pada kategori itu (DESIGN L15
   /// butir 2: "Tap item -> L12 (map ke kategori itu)").
   ///
-  /// Navigasi: kalau sedang di dalam shell (L08/L10/L12/L13) pindah tab
-  /// Anggaran; kalau L15 dibuka dari luar shell, stay di L15 (L12 sudah ada
-  /// di tab shell, tidak ada route terpisah untuk itu).
+  /// L15 adalah stack route di atas shell (dibuka Get.toNamed dari L08/L13/
+  /// notifikasi), jadi pindah tab saja tidak menutupnya: sesudah pindah(2)
+  /// L15 di-pop kalau ada route sebelumnya (guard
+  /// `Get.key.currentState?.canPop()`, pola kuis_controller). Kalau L15
+  /// route pertama (tanpa shell di bawahnya), tetap di L15 - tidak ada yang
+  /// bisa di-pop. Kategorinya ditandai lewat
+  /// [AnggaranController.fokusKategoriId] biar barisnya tersorot di L12.
   Future<void> bukaItem(BarisPeringatan baris) async {
     await tandaiDibaca(baris);
 
     if (Get.isRegistered<ShellController>()) {
       Get.find<ShellController>().pindah(2);
+    }
+
+    if (Get.isRegistered<AnggaranController>()) {
+      Get.find<AnggaranController>().fokusKategoriId.value = baris.kategoriId;
+    }
+
+    if (Get.key.currentState?.canPop() ?? false) {
+      Get.back();
     }
   }
 

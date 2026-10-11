@@ -420,91 +420,99 @@ class _KartuKategori extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     final warna = warnaDariHex(baris.warna);
 
-    return AppCard(
-      onTap: () => controller.bukaSheet(barisDipilih: baris),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: warna.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+    // Sorot "map ke kategori itu" (DESIGN L15 butir 2): kartu yang ditandai
+    // AnggaranController.fokusKategoriId dapat latar + border primary,
+    // sampai user tap baris lain (bukaSheet) atau pindah tab shell.
+    return Obx(() {
+      final fokus = controller.fokusKategoriId.value == baris.kategoriId;
+
+      return AppCard(
+        onTap: () => controller.bukaSheet(barisDipilih: baris),
+        tonal: fokus,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: warna.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(ikonDariKey(baris.iconKey), size: 20, color: warna),
                 ),
-                child: Icon(ikonDariKey(baris.iconKey), size: 20, color: warna),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      baris.nama,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: teks.bodyMedium?.copyWith(
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        baris.nama,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: teks.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        teksPemakaianBaris(baris),
+                        style: teks.bodySmall?.copyWith(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                StatusPill(
+                  label: '${baris.persen}%',
+                  color: baris.lewat ? AppColors.danger : warna,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ProgressAnggaran(rasio: baris.rasio, level: baris.level),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    baris.lewat
+                        ? labelMelebihi(baris)
+                        : 'Sisa ${formatRupiah(baris.sisa)}',
+                    style: teks.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: baris.lewat ? AppColors.danger : AppColors.textSecondary,
+                      fontWeight:
+                          baris.lewat ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => controller.bukaSheet(barisDipilih: baris),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    child: Text(
+                      'Ubah batas',
+                      style: teks.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      teksPemakaianBaris(baris),
-                      style: teks.bodySmall?.copyWith(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              StatusPill(
-                label: '${baris.persen}%',
-                color: baris.lewat ? AppColors.danger : warna,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ProgressAnggaran(rasio: baris.rasio, level: baris.level),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  baris.lewat
-                      ? labelMelebihi(baris)
-                      : 'Sisa ${formatRupiah(baris.sisa)}',
-                  style: teks.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: baris.lewat ? AppColors.danger : AppColors.textSecondary,
-                    fontWeight:
-                        baris.lewat ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
-              ),
-              InkWell(
-                onTap: () => controller.bukaSheet(barisDipilih: baris),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Text(
-                    'Ubah batas',
-                    style: teks.bodySmall?.copyWith(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+              ],
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

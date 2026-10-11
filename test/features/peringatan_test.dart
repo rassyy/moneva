@@ -2,7 +2,7 @@
 // - urut list: paling mendesak dulu (lewat > bahaya > waspada), lalu terbaru
 // - baris: judul "{Kategori} {persen}% terpakai", subteks sisa, waktu relatif,
 //   titik `info` kalau belum dibaca, tombol "Abaikan"
-// - tap item -> tandai dibaca + pindah ke tab Anggaran (L12)
+// - tap item -> tandai dibaca + tab Anggaran + L15 tertutup + fokusKategoriId
 // - tombol header "Tandai semua dibaca"
 // - badge lonceng di header L08 dan L13 ikut jumlah belum dibaca (satu sumber)
 // - 4 state + stack tanpa bottom nav
@@ -18,6 +18,7 @@ import 'package:moneva/core/routes/app_routes.dart';
 import 'package:moneva/core/state/badge_bell_controller.dart';
 import 'package:moneva/core/state/page_state_controller.dart';
 import 'package:moneva/core/theme/app_theme.dart';
+import 'package:moneva/core/widgets/app_card.dart';
 import 'package:moneva/core/widgets/bell_badge_button.dart';
 import 'package:moneva/core/widgets/main_bottom_nav.dart';
 import 'package:moneva/core/widgets/offline_strip.dart';
@@ -170,6 +171,13 @@ Future<void> _bukaTabProfil(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
+
+/// Kartu kategori L12 yang lagi tersorot dari L15 (AppCard `tonal` = latar
+/// dan border warna primary).
+Finder _kartuFokus() => find.descendant(
+      of: find.byType(AnggaranView),
+      matching: find.byWidgetPredicate((w) => w is AppCard && w.tonal),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -767,8 +775,9 @@ void main() {
       expect(find.byKey(const Key('badge-lonceng')), findsNothing);
     });
 
-    testWidgets('lonceng L08 -> L15, tap item -> tab Anggaran + ditandai',
-        (tester) async {
+    testWidgets(
+        'lonceng L08 -> L15, tap item -> L15 tertutup, tab Anggaran + '
+        'fokusKategoriId', (tester) async {
       await _siapkanPeringatan(kategoriId: 1, batas: 100000, keluar: 80000);
       await _pumpApp(tester);
       await _tungguMuat(tester);
@@ -780,7 +789,8 @@ void main() {
       expect(find.byType(PeringatanView), findsOneWidget);
       expect(find.text('Makanan & Minuman 80% terpakai'), findsOneWidget);
 
-      // Tap item -> ditandai dibaca + pindah ke tab Anggaran (L12).
+      // Tap item -> ditandai dibaca + tab Anggaran + L15 ditutup
+      // (DESIGN L15 butir 2: "Tap item -> L12 (map ke kategori itu)").
       await tester.tap(find.text('Makanan & Minuman 80% terpakai'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
@@ -793,16 +803,72 @@ void main() {
       );
       expect(Get.find<BadgeBellController>().jumlahBelumDibaca.value, 0);
       expect(Get.find<ShellController>().tab.value, 2, reason: 'tab Anggaran');
+      expect(find.byType(PeringatanView), findsNothing,
+          reason: 'L15 di-pop, tidak ditumpuk di atas shell');
+      expect(find.byType(AnggaranView), findsOneWidget,
+          reason: 'L15 -> L12 sesuai DESIGN 2.3');
+      expect(Get.find<AnggaranController>().fokusKategoriId.value, 1,
+          reason: 'map ke kategori peringatan yang ditap');
+      expect(find.byKey(const Key('badge-lonceng')), findsNothing);
+    });
 
-      // L15 masih di atas shell; back dulu baru kelihatan L12.
+    testWidgets(
+        'sorot baris L12 dari L15 hilang saat tap baris / pindah tab',
+        (tester) async {
+      await _siapkanPeringatan(kategoriId: 1, batas: 100000, keluar: 80000);
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+
+      // Tap item -> L12 (tab Anggaran) dengan baris kategori tersorot
+      // (latar/border primary lewat AppCard tonal).
+      await _bukaLoncengBeranda(tester);
+      await tester.tap(find.text('Makanan & Minuman 80% terpakai'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(Get.find<AnggaranController>().fokusKategoriId.value, 1);
+      expect(_kartuFokus(), findsOneWidget, reason: 'baris kategori tersorot');
+
+      // Tap baris -> sheet Ubah batas terbuka + sorot berakhir.
+      await tester.tap(find.descendant(
+        of: find.byType(AnggaranView),
+        matching: find.text('Makanan & Minuman'),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(Get.find<AnggaranController>().fokusKategoriId.value, isNull,
+          reason: 'tap baris lain mengakhiri sorot');
+      expect(_kartuFokus(), findsNothing);
+
       final kembali = await tester.binding.handlePopRoute();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
+      expect(kembali, isTrue, reason: 'tutup sheet');
 
-      expect(kembali, isTrue);
-      expect(find.byType(AnggaranView), findsOneWidget,
-          reason: 'L15 -> L12 sesuai DESIGN 2.3');
-      expect(find.byKey(const Key('badge-lonceng')), findsNothing);
+      // Buka L15 lagi (route langsung) + tap item -> sorot terpasang lagi.
+      await _bukaLangsung(tester);
+      await tester.tap(find.text('Makanan & Minuman 80% terpakai'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(Get.find<AnggaranController>().fokusKategoriId.value, 1);
+      expect(_kartuFokus(), findsOneWidget);
+
+      // Pindah tab = pindah layar -> sorot berakhir.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MonevaBottomNav),
+          matching: find.byIcon(Icons.receipt_long_outlined),
+        ),
+      );
+      await tester.pump();
+
+      expect(Get.find<AnggaranController>().fokusKategoriId.value, isNull,
+          reason: 'pindah layar mengakhiri sorot');
     });
 
     testWidgets('lonceng L13 -> L15, back balik ke L13', (tester) async {

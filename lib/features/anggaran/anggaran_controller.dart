@@ -11,6 +11,7 @@ import '../../data/database/db_helper.dart';
 import '../home/ringkas_bulan.dart';
 import '../onboarding/kuis_pertanyaan.dart';
 import '../onboarding/rencana_alokasi.dart';
+import '../shell/shell_controller.dart';
 import 'anggaran_model.dart';
 import 'anggaran_sheet.dart';
 
@@ -62,12 +63,33 @@ class AnggaranController extends PageStateController {
   BarisAnggaran? baris;
   int? kategoriTerpilih;
 
+  /// Sorot baris di L12 dari tap item L15 (DESIGN L15 butir 2 "map ke
+  /// kategori itu"): id kategori peringatan yang dibuka. Hilang waktu user
+  /// tap baris lain (bukaSheet) atau pindah tab shell (pindah layar).
+  final fokusKategoriId = Rxn<int>();
+
   int? userId;
+
+  /// Listener pindah tab shell - sorot [fokusKategoriId] cuma berlaku di
+  /// tab Anggaran, jadi hilang begitu user pindah layar (DESIGN L15:
+  /// "map ke kategori itu" selama di L12 saja).
+  Worker? _awasTab;
 
   @override
   void onInit() {
     super.onInit();
     labelPeriode = fmt.labelPeriode(periode.kunci);
+    if (Get.isRegistered<ShellController>()) {
+      _awasTab = ever(Get.find<ShellController>().tab, (tab) {
+        if (tab != 2) fokusKategoriId.value = null;
+      });
+    }
+  }
+
+  @override
+  void onClose() {
+    _awasTab?.dispose();
+    super.onClose();
   }
 
   @override
@@ -296,6 +318,8 @@ class AnggaranController extends PageStateController {
   /// Buka sheet Ubah/Tambah batas (DESIGN 5.12 + L12 butir 6).
   /// [barisDipilih] null = tambah batas baru, ada = ubah batas kategori itu.
   Future<void> bukaSheet({BarisAnggaran? barisDipilih}) async {
+    // Tap baris = akhir sorot dari L15 (sorot bukan filter, sheet yang dibuka).
+    fokusKategoriId.value = null;
     baris = barisDipilih;
     kategoriTerpilih = barisDipilih?.kategoriId;
     await Get.bottomSheet<void>(
