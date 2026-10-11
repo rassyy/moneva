@@ -198,8 +198,10 @@ class TambahTransaksiController extends PageStateController {
           : (await _muatAi()).kategorikan(teks, _petaKataKunci);
       if (deskripsi.text.trim() != teks) return; // udah diketik lagi
       _terapkanHasil(hasil);
-    } catch (_) {
+    } catch (e) {
       // Model AI ga termuat (mis. di test host) -> biarkan pilih manual.
+      // Dicatat, bukan ditelan diam-diam (bug Tahap 3: error TFLite hilang).
+      debugPrint('Moneva: prediksi AI gagal untuk "$teks" ($e); pilih manual.');
       if (deskripsi.text.trim() == teks) {
         aiMemuat.value = false;
         labelAi.value = null;

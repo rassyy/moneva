@@ -5,6 +5,11 @@
 //   2. model TFLite confidence >= 0.60 -> sumber 'model'
 //   3. selain itu -> null, UI wajib minta user pilih (sumber 'manual')
 //
+// Classifier TFLite OPSIONAL (fix Tahap 3): kalau model gagal load
+// (mis. runtime TFLite ga dukung opset model), service tetap dibentuk
+// tanpa model - keputusan jatuh ke keyword lalu manual. Profil K-Means
+// tetap jalan: moneva_kmeans.json ga butuh TFLite.
+//
 // Kategori custom diakses lewat [customKategoriId]; kategori bawaan
 // memakai nama label persis seperti di dataset (lihat [labels]).
 //
@@ -12,6 +17,8 @@
 //   final ai = await AiService.load();
 //   final hasil = ai.kategorikan('grabfood malem2', customKeywordMap);
 //   if (hasil.kategoriId != null) { ... } else { ... }
+
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'moneva_classifier.dart';
 import 'keyword_rule.dart';
@@ -44,19 +51,34 @@ class HasilKategorisasi {
 }
 
 class AiService {
-  AiService._(this._clf, this._profiler);
+  AiService._(this._classifier, this._profiler);
 
-  final MonevaClassifier _clf;
+  /// Classifier TFLite boleh null (load gagal) - lihat catatan opsional.
+  final MonevaClassifier? _classifier;
   final KmeansProfiler _profiler;
 
+  /// Muat service TANPA gagal total: kegagalan tokenizer/interpreter
+  /// TFLite dicatat lalu dilewati, keyword + K-Means tetap jalan.
+  /// Kegagalan K-Means JSON tetap melempar - asset itu wajib selalu ada.
   static Future<AiService> load() async {
-    final clf = await MonevaClassifier.load();
+    MonevaClassifier? clf;
+    try {
+      clf = await MonevaClassifier.load();
+    } catch (e) {
+      debugPrint(
+        'Moneva: classifier TFLite gagal load ($e); lanjut tanpa model.',
+      );
+    }
     final profiler = await KmeansProfiler.load();
     return AiService._(clf, profiler);
   }
 
+  /// True kalau classifier TFLite termuat (diagnostik + tes).
+  bool get adaClassifier => _classifier != null;
+
   /// Label kategori bawaan (9), urutan sama dengan output model.
-  List<String> get labels => _clf.labels;
+  /// Kosong kalau classifier gagal load.
+  List<String> get labels => _classifier?.labels ?? const [];
 
   /// [customKeywordMap] = kategori_id -> kata kunci lowercase dari DB
   /// (tabel t_kategori.kata_kunci, dipisah koma).
@@ -76,17 +98,20 @@ class AiService {
       }
     }
 
-    // 2. model TFLite
-    final KategoriHasil hasil = _clf.predict(deskripsi);
-    if (hasil.confidence >= kConfidenceMin) {
-      return HasilKategorisasi(
-        kategoriLabel: hasil.kategori,
-        confidence: hasil.confidence,
-        sumber: 'model',
-      );
+    // 2. model TFLite (opsional - kalau gagal load, dianggap tak tersedia)
+    final clf = _classifier;
+    if (clf != null) {
+      final KategoriHasil hasil = clf.predict(deskripsi);
+      if (hasil.confidence >= kConfidenceMin) {
+        return HasilKategorisasi(
+          kategoriLabel: hasil.kategori,
+          confidence: hasil.confidence,
+          sumber: 'model',
+        );
+      }
     }
 
-    // 3. yakinan rendah -> serahkan ke user
+    // 3. yakinan rendah / model tak tersedia -> serahkan ke user
     return const HasilKategorisasi(confidence: 0, sumber: 'manual');
   }
 
@@ -96,5 +121,5 @@ class AiService {
   ProfilCluster profilDariJawaban(List<double> jawaban) =>
       _profiler.classify(jawaban);
 
-  void close() => _clf.close();
+  void close() => _classifier?.close();
 }
