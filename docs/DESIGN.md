@@ -400,6 +400,8 @@ State:
 
 ### L9 - Tambah Transaksi
 Halaman modal, tanpa bottom nav.
+
+State (deviasi disetujui 2026-10-11): empty state "kategori & dompet belum ada" pada pemilih di L9 berasal dari implementasi, bukan desain. Dengan "Dompet Utama" kini di-seed otomatis di ProfilController.ambilData (fix B1), state itu tidak tercapai pada alur normal; dibiarkan sebagai pengaman saat DB benar-benar kosong. Tidak ada perubahan UI.
 1. Top bar: judul tengah "Tambah Transaksi" + X kanan 24.
 2. Segmented control (tinggi 44, latar `border`, radius 12): **Keluar** (aktif: `surface`, teks `primary`, elevasi ringan) | Masuk. Default Keluar.
 3. Field nominal (88): prefix Rp, angka 34/700, keyboard angka. Diformat titik ribuan live.
