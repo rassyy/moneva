@@ -31,6 +31,9 @@ class BerkasCadangan implements LayananBerkasCadangan {
     required String namaFile,
   }) async {
     final bytes = Uint8List.fromList(utf8.encode(isi));
+    // XFile.fromData hanya menyimpan `name` di metadata; share sheet Android
+    // tetap menamai file tujuan UUID acak. fileNameOverrides yang benar-benar
+    // dipakai, jadi nama "moneva-backup-YYYYMMDD-HHmm.json" sampai ke user.
     final hasil = await SharePlus.instance.share(
       ShareParams(
         files: [
@@ -40,6 +43,7 @@ class BerkasCadangan implements LayananBerkasCadangan {
             name: namaFile,
           ),
         ],
+        fileNameOverrides: [namaFile],
         title: 'Cadangan MONEVA',
         subject: namaFile,
       ),
