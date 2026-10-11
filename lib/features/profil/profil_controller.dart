@@ -82,6 +82,12 @@ class ProfilController extends PageStateController {
 
     notifikasi.value = (user['izin_notifikasi'] as num?) != 0;
 
+    // Selalu ada "Dompet Utama" sebelum kartu dompet L13 dibaca (DESIGN
+    // L14 state "kosong ga mungkin" + keputusan desain 6 "default 1 Dompet
+    // Utama"). Tanpa seed di sini, kunjungan pertama L13 tepat setelah kuis
+    // (belum pernah buka L09/L14) nampilin "0 dompet aktif".
+    await db.dompetDao.pastikanDefault(userId!);
+
     await muatDompet();
 
     return true;

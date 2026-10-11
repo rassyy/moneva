@@ -245,19 +245,23 @@ void main() {
       tester,
     ) async {
       await helper.db.delete('t_kategori');
+      // Seed "Dompet Utama" kini jalan otomatis waktu shell/L13 load
+      // (ProfilController.ambilData, fix B1) - wipe biar tes ini tetap
+      // menguji state kosong L09: DB benar-benar tanpa kategori + dompet.
       await _pumpApp(tester);
       await _tungguMuat(tester);
+      await helper.db.delete('t_dompet');
       await _bukaL09(tester);
-
       expect(find.text('Kategori & dompet belum ada'), findsOneWidget);
       expect(find.text('Coba lagi'), findsOneWidget);
       expect(find.text('Simpan'), findsNothing);
+
     });
 
-    // T21 regresi alur 1: di instal baru belum ada baris t_dompet (baru
-    // muncul waktu L14 dibuka), padahal L09 dipakai duluan buat catat
-    // transaksi pertama - pemilih DOMPET tampil "Pilih dompet" tanpa isi dan
-    // transaksi tersimpan tanpa dompet.
+    // T21 regresi alur 1: di instal baru belum ada baris t_dompet, padahal
+    // L09 dipakai duluan buat catat transaksi pertama - pemilih DOMPET tampil
+    // "Pilih dompet" tanpa isi dan transaksi tersimpan tanpa dompet. Kini seed
+    // jalan dari ProfilController.ambilData (fix B1); keduanya tetap wajib.
     testWidgets('app fresh: L09 langsung punya dompet default', (
       tester,
     ) async {

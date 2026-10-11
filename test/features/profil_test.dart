@@ -203,6 +203,30 @@ void main() {
       Get.delete<ProfilController>();
     });
 
+    test(
+        'kunjungan pertama L13 tanpa buka L09/L14: jumlahDompet 1 '
+        '(Dompet Utama ditanam)', () async {
+      // Kondisi alur uji B1: kuis -> Beranda -> L13 langsung. pastikanDefault
+      // cuma dipanggil dari L09/L14, jadi tanpa seed di ambilData() t_dompet
+      // masih kosong waktu kartu dompet L13 dibaca.
+      expect(await helper.dompetDao.byUser(await _userIdSesi()), isEmpty);
+
+      final c = ProfilController();
+      Get.put<ProfilController>(c);
+
+      await c.muat();
+
+      expect(c.status.value, PageStatus.siap);
+      expect(c.jumlahDompet.value, 1,
+          reason: 'Dompet Utama ikut terhitung tanpa buka L09/L14');
+      final dompet = await helper.dompetDao.byUser(await _userIdSesi());
+      expect(dompet.single['nama'], 'Dompet Utama');
+      expect((dompet.single['is_default'] as num?)?.toInt(), 1);
+
+      c.onClose();
+      Get.delete<ProfilController>();
+    });
+
     test('tanpa sesi user -> state kosong', () async {
       await helper.userDao.tutupSesi();
       final c = ProfilController();
