@@ -7,8 +7,8 @@ import '../../data/database/db_helper.dart';
 import 'riwayat_filter.dart';
 
 /// L10 Riwayat (DESIGN.md bagian 6 L10): daftar per hari dari t_transaksi
-/// + join nama/warna kategori, chip filter jenis + kategori, search
-/// deskripsi, tap baris -> L11.
+/// + join nama/warna kategori, chip filter jenis + kategori + hari ini +
+/// dompet, search deskripsi, tap baris -> L11.
 class RiwayatController extends PageStateController {
   final cari = TextEditingController();
 
@@ -17,13 +17,20 @@ class RiwayatController extends PageStateController {
   final jenisFilter = 'semua'.obs;
   final kategoriFilter = RxnInt();
 
+  /// Chip "Hari ini" + "Semua dompet" (DESIGN L10 butir 3, fix Tahap 3).
+  final hariIniFilter = false.obs;
+  final dompetFilter = RxnInt();
+
   final daftarTransaksi = <Map<String, Object?>>[].obs;
   final daftarKategori = <Map<String, Object?>>[].obs;
+  final daftarDompet = <Map<String, Object?>>[].obs;
 
   FilterRiwayat get filter => FilterRiwayat(
     jenis: jenisFilter.value,
     kategoriId: kategoriFilter.value,
     kata: kata.value,
+    hariIni: hariIniFilter.value,
+    dompetId: dompetFilter.value,
   );
 
   List<Map<String, Object?>> get hasil => terapkanFilter(
@@ -46,6 +53,13 @@ class RiwayatController extends PageStateController {
     return 'Semua kategori';
   }
 
+  String namaDompet(int? id) {
+    for (final d in daftarDompet) {
+      if ((d['id'] as num?)?.toInt() == id) return d['nama']! as String;
+    }
+    return 'Semua dompet';
+  }
+
   @override
   Future<bool> ambilData() async {
     if (!Get.isRegistered<DbHelper>()) {
@@ -63,12 +77,17 @@ class RiwayatController extends PageStateController {
     ];
     daftarTransaksi.assignAll(baris);
     daftarKategori.assignAll(kategori);
+    daftarDompet.assignAll(await db.dompetDao.byUser(userId));
     return baris.isNotEmpty;
   }
 
   void ubahJenis(String nilai) => jenisFilter.value = nilai;
 
   void pilihKategoriFilter(int? id) => kategoriFilter.value = id;
+
+  void toggleHariIni() => hariIniFilter.value = !hariIniFilter.value;
+
+  void pilihDompetFilter(int? id) => dompetFilter.value = id;
 
   void ubahKata(String nilai) => kata.value = nilai;
 
@@ -77,6 +96,8 @@ class RiwayatController extends PageStateController {
     kata.value = '';
     jenisFilter.value = 'semua';
     kategoriFilter.value = null;
+    hariIniFilter.value = false;
+    dompetFilter.value = null;
   }
 
   /// Baris (5.5) -> L11 Detail Transaksi.

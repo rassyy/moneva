@@ -246,6 +246,60 @@ void main() {
       expect(const FilterRiwayat().aktif, isFalse);
     });
 
+    test('filter hari ini: hanya baris hari kalender ini, gabung jenis', () {
+      expect(
+        terapkanFilter(baris, const FilterRiwayat(hariIni: true))
+            .map((b) => b['id']),
+        [1, 2],
+        reason: 'baris kemarin (id 3) dikeluarkan',
+      );
+      expect(const FilterRiwayat(hariIni: true).aktif, isTrue);
+      expect(
+        terapkanFilter(
+          baris,
+          const FilterRiwayat(hariIni: true, jenis: 'masuk'),
+        ).map((b) => b['id']),
+        [2],
+        reason: 'filter hari ini + jenis berlaku bersamaan',
+      );
+    });
+
+    test('filter dompet: hanya baris dompet terpilih, gabung hari ini', () {
+      final denganDompet = <Map<String, Object?>>[
+        for (final b in baris) {...b, 'dompet_id': 1},
+        {
+          'id': 4,
+          'jenis': 'keluar',
+          'nominal': 10000,
+          'deskripsi': 'parkir',
+          'kategori_id': 2,
+          'kategori_nama': 'Transportasi',
+          'tanggal': _tanggal(0, '11:00:00'),
+          'dompet_id': 2,
+        },
+      ];
+
+      expect(
+        terapkanFilter(denganDompet, const FilterRiwayat(dompetId: 1))
+            .map((b) => b['id']),
+        [1, 2, 3],
+      );
+      expect(
+        terapkanFilter(denganDompet, const FilterRiwayat(dompetId: 2))
+            .map((b) => b['id']),
+        [4],
+      );
+      expect(
+        terapkanFilter(
+          denganDompet,
+          const FilterRiwayat(dompetId: 2, hariIni: true),
+        ).map((b) => b['id']),
+        [4],
+        reason: 'dompet + hari ini digabung',
+      );
+      expect(const FilterRiwayat(dompetId: 2).aktif, isTrue);
+    });
+
     test('kelompokPerHari: label hari + total net per grup', () {
       final grup = kelompokPerHari(baris);
 
@@ -401,6 +455,90 @@ void main() {
       await tester.tap(find.text('Semua'));
       await tester.pump();
       expect(find.text('kiriman bulanan'), findsOneWidget);
+    });
+
+    testWidgets('chip Hari ini: hanya transaksi hari ini, tap lagi lepas', (
+      tester,
+    ) async {
+      await _isiData();
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaRiwayat(tester);
+
+      await tester.tap(find.text('Hari ini'));
+      await tester.pump();
+
+      expect(find.text('nasi padang'), findsOneWidget);
+      expect(find.text('kiriman bulanan'), findsOneWidget);
+      expect(find.text('gojek kampus'), findsNothing);
+      expect(find.text('nonton bioskop'), findsNothing);
+      expect(find.text('Kemarin'), findsNothing, reason: 'grup kemarin hilang');
+
+      await tester.tap(find.text('Hari ini'));
+      await tester.pump();
+      expect(find.text('gojek kampus'), findsOneWidget, reason: 'lepas filter');
+    });
+
+    testWidgets('chip Semua dompet: sheet dompet ngefilter + kombinasi', (
+      tester,
+    ) async {
+      await _isiData();
+      final uid = await _userIdSesi();
+      final duitElektronik = await helper.dompetDao.insert({
+        'user_id': uid,
+        'nama': 'Duit Elektronik',
+        'saldo_awal': 0,
+        'is_default': 0,
+      });
+      await _catat(
+        kategoriId: 1,
+        jenis: 'keluar',
+        nominal: 10000,
+        tanggal: _tanggal(0, '11:00:00'),
+        deskripsi: 'parkir motor',
+        dompetId: duitElektronik,
+      );
+
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaRiwayat(tester);
+
+      expect(find.text('parkir motor'), findsOneWidget);
+
+      Future<void> pilihDompet(String nama) async {
+        final baris = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(nama),
+        );
+        await tester.tap(find.byKey(const Key('chip-dompet')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Filter Dompet'), findsOneWidget);
+        await tester.tap(baris);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await pilihDompet('Duit Elektronik');
+
+      expect(find.text('parkir motor'), findsOneWidget);
+      expect(find.text('nasi padang'), findsNothing);
+      expect(find.text('kiriman bulanan'), findsNothing);
+
+      // Kombinasi filter: chip "Hari ini" menyaring bersama dompet.
+      await tester.tap(find.text('Hari ini'));
+      await tester.pump();
+      expect(find.text('parkir motor'), findsOneWidget);
+
+      // Lepas dompet lewat sheet; filter hari ini tetap aktif.
+      await pilihDompet('Semua dompet');
+      expect(find.text('nasi padang'), findsOneWidget);
+      expect(find.text('parkir motor'), findsOneWidget);
+      expect(
+        find.text('gojek kampus'),
+        findsNothing,
+        reason: 'filter hari ini masih aktif setelah dompet dilepas',
+      );
     });
 
     testWidgets('filter kategori lewat ikon filter + chip reset', (

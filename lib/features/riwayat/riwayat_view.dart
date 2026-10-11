@@ -221,12 +221,64 @@ class _BarisCari extends StatelessWidget {
   }
 }
 
-/// Chip filter: Semua/Masuk/Keluar + chip kategori (DESIGN L10 butir 3,
-/// jenis chip sesuai kartu task T10).
+/// Chip filter: jenis + kategori + tanggal + dompet (DESIGN L10 butir 3).
+/// Filter berbeda bersifat multi-select: aktif bersamaan, bukan saling ganti.
 class _ChipFilter extends StatelessWidget {
   const _ChipFilter({required this.controller});
 
   final RiwayatController controller;
+
+  Future<void> _bukaFilterDompet(BuildContext context) async {
+    final dipilih = await showModalBottomSheet<int?>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text('Filter Dompet', style: Theme.of(ctx).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            _barisDompet(ctx, 'Semua dompet', null),
+            for (final dompet in controller.daftarDompet)
+              _barisDompet(
+                ctx,
+                dompet['nama']! as String,
+                (dompet['id'] as num?)?.toInt(),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (dipilih == null) return;
+    controller.pilihDompetFilter(dipilih == -1 ? null : dipilih);
+  }
+
+  Widget _barisDompet(BuildContext context, String label, int? id) {
+    final aktif = controller.dompetFilter.value == id;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(label),
+      trailing: aktif
+          ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+          : null,
+      onTap: () => Navigator.of(context).pop(id ?? -1),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -240,10 +292,7 @@ class _ChipFilter extends StatelessWidget {
       );
 
       final idKategori = controller.kategoriFilter.value;
-      final labelKategori = idKategori == null
-          ? 'Semua kategori'
-          : controller.namaKategori(idKategori);
-
+      final idDompet = controller.dompetFilter.value;
       return Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -252,12 +301,33 @@ class _ChipFilter extends StatelessWidget {
           jenis('masuk', 'Masuk'),
           jenis('keluar', 'Keluar'),
           AppChip(
-            label: labelKategori,
+            label: idKategori == null
+                ? 'Semua kategori'
+                : controller.namaKategori(idKategori),
             variant: idKategori == null
                 ? AppChipVariant.neutral
                 : AppChipVariant.selected,
             icon: idKategori == null ? Icons.tune : null,
             onTap: () => controller.pilihKategoriFilter(null),
+          ),
+          AppChip(
+            label: 'Hari ini',
+            variant: controller.hariIniFilter.value
+                ? AppChipVariant.selected
+                : AppChipVariant.neutral,
+            icon: Icons.today_outlined,
+            onTap: controller.toggleHariIni,
+          ),
+          AppChip(
+            key: const Key('chip-dompet'),
+            label: idDompet == null
+                ? 'Semua dompet'
+                : controller.namaDompet(idDompet),
+            variant: idDompet == null
+                ? AppChipVariant.neutral
+                : AppChipVariant.selected,
+            icon: idDompet == null ? Icons.account_balance_wallet_outlined : null,
+            onTap: () => _bukaFilterDompet(context),
           ),
         ],
       );
