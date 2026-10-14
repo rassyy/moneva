@@ -6,7 +6,7 @@
 // sehingga bug navigasi/state ketemu persis seperti di HP.
 //
 // Alur:
-//   1. Tamu   : L01 -> L02 tamu -> L03 -> kuis 12Q -> L07 -> L08 ->
+//   1. Tamu   : L01 -> L02 tamu -> L03 -> kuis 13Q -> L07 -> L08 ->
 //               catat transaksi (AI kepilih) -> L10 -> L12 -> L13
 //   2. Daftar : email+sand -> onboarding -> 5 transaksi -> 3 anggaran ->
 //               L15 peringatan -> notifikasi
@@ -135,61 +135,65 @@ Future<void> _keTab(WidgetTester tester, String label) async {
   );
 }
 
-/// Isi satu soal nominal di L04.
-Future<void> _isiNominal(WidgetTester tester, String nilai) async {
+/// Isi satu kolom teks di L04 (nominal Q1..Q11 / nama Q0).
+Future<void> _isiField(WidgetTester tester, String nilai) async {
   await tester.enterText(find.byType(TextField), nilai);
   await tester.pump();
 }
 
-/// Jawab kuis Q1..Q12 lengkap (tanpa conditional skip) -> berhenti di L05.
+/// Jawab kuis Q0..Q12 lengkap (tanpa conditional skip) -> berhenti di L05.
 Future<void> _jawabKuisPenuh(WidgetTester tester) async {
   Future<void> lanjut() => _tap(tester, find.widgetWithText(AppButton, 'Lanjut'));
 
-  await _isiNominal(tester, '1500000');
+  await _isiField(tester, 'Budi');
+  await lanjut(); // Q0 nama -> t_user.nama
+  await _isiField(tester, '1500000');
   await lanjut(); // Q1
   await _tap(tester, find.text('Udah, gua yang bayar'));
   await lanjut(); // Q2 -> Q3 tampil
-  await _isiNominal(tester, '800000');
+  await _isiField(tester, '800000');
   await lanjut(); // Q3
-  await _isiNominal(tester, '50000');
+  await _isiField(tester, '50000');
   await lanjut(); // Q4
   await _tap(tester, find.text('Streaming'));
   await lanjut(); // Q5 -> Q6 tampil
-  await _isiNominal(tester, '100000');
+  await _isiField(tester, '100000');
   await lanjut(); // Q6
-  await _isiNominal(tester, '25000');
+  await _isiField(tester, '25000');
   await lanjut(); // Q7
   await _tap(tester, find.text('Kadang (1-2x seminggu)'));
   await lanjut(); // Q8 -> Q9 tampil
-  await _isiNominal(tester, '300000');
+  await _isiField(tester, '300000');
   await lanjut(); // Q9
   await _tap(tester, find.text('Nabung dulu'));
   await lanjut(); // Q10
-  await _isiNominal(tester, '300000');
+  await _isiField(tester, '300000');
   await lanjut(); // Q11
   await _tap(tester, find.text('Liburan'));
   await lanjut(); // Q12 -> L05
 }
 
-/// Jawab kuis versis hemat: conditional Q3/Q6/Q9 dilewati (9 soal).
+/// Jawab kuis versi hemat: Q0 jawab, conditional Q3/Q6/Q9 dilewati (10 soal).
 Future<void> _jawabKuisRingkas(WidgetTester tester) async {
   Future<void> lanjut() => _tap(tester, find.widgetWithText(AppButton, 'Lanjut'));
 
-  await _isiNominal(tester, '3000000');
+  await _isiField(tester, 'Budi');
+  await lanjut(); // Q0 nama
+  await _isiField(tester, '3000000');
   await lanjut(); // Q1
   await _tap(tester, find.text('Ga ngekos'));
   await lanjut(); // Q2 -> Q3 dilewati
-  await _isiNominal(tester, '50000');
+  await _isiField(tester, '50000');
   await lanjut(); // Q4
   await _tap(tester, find.text('Ga ada'));
   await lanjut(); // Q5 -> Q6 dilewati
-  await _isiNominal(tester, '60000');
+  await _isiField(tester, '60000');
   await lanjut(); // Q7
   await _tap(tester, find.text('Jarang (kurang dari 2x sebulan)'));
   await lanjut(); // Q8 -> Q9 dilewati
   await _tap(tester, find.text('Nabung dulu'));
   await lanjut(); // Q10
-  await _isiNominal(tester, '500000');
+  await _isiField(tester, '500000');
   await lanjut(); // Q11
   await _tap(tester, find.text('Ga ada'));
   await lanjut(); // Q12 -> L05
@@ -316,7 +320,11 @@ Future<int> _siapkanSesiAkun() async {
       uid,
       p.kode,
       nominal: p.tipe == KuisTipe.nominal ? 10000 : null,
-      pilihan: p.tipe == KuisTipe.nominal ? null : p.opsi.first,
+      pilihan: p.tipe == KuisTipe.nominal
+          ? null
+          : p.tipe == KuisTipe.teks
+              ? 'Rani'
+              : p.opsi.first,
     );
   }
   return uid;
@@ -376,7 +384,7 @@ void main() {
 
   group('alur penuh', () {
     testWidgets(
-      'alur 1 tamu: splash -> tamu -> status -> kuis 12Q -> L07 -> L08 -> '
+      'alur 1 tamu: splash -> tamu -> status -> kuis 13Q -> L07 -> L08 -> '
       'catat transaksi AI -> L10 -> L12 -> L13',
       (tester) async {
         _abaikanMissingPlugin();
@@ -396,12 +404,12 @@ void main() {
         await _tap(tester, find.text('Saya Mahasiswa'));
         await _tap(tester, find.widgetWithText(AppButton, 'Lanjut'));
         expect(find.text('Kuis Keuangan'), findsOneWidget);
-        expect(find.text('1 dari 12'), findsOneWidget);
+        expect(find.text('1 dari 13'), findsOneWidget);
 
-        // Kuis 12 soal penuh -> L05.
+        // Kuis 13 soal penuh (Q0 nama + Q1..Q12) -> L05.
         await _jawabKuisPenuh(tester);
         final jawaban = await helper.jawabanKuisDao.byUser(await _userId());
-        expect(jawaban, hasLength(12), reason: 'kuis 12Q tanpa skip');
+        expect(jawaban, hasLength(13), reason: 'kuis 13Q tanpa skip');
 
         // L05 -> L06 -> L07 -> L08.
         await _onboardingSampaiBeranda(tester);

@@ -524,7 +524,7 @@ void main() {
       expect(await helper.profilKeuanganDao.byUser(userId), isNotNull);
     });
 
-    testWidgets('dialog Ulangi Kuis: konfirmasi -> L04 dari Q1', (tester) async {
+    testWidgets('dialog Ulangi Kuis: konfirmasi -> L04 dari Q0', (tester) async {
       await _isiJawabanKuis();
       final userId = await _userIdSesi();
       await _pumpApp(tester);
@@ -544,8 +544,8 @@ void main() {
       expect(await helper.jawabanKuisDao.byUser(userId), isEmpty);
       expect(await helper.profilKeuanganDao.byUser(userId), isNull);
 
-      // Kuis mulai dari Q1 (nominal pemasukan bulanan), jawaban lama dibuang.
-      expect(Get.find<KuisController>().kodeAktif, 'Q1');
+      // Kuis mulai dari Q0 (nama), jawaban lama dibuang.
+      expect(Get.find<KuisController>().kodeAktif, 'Q0');
     });
 
     testWidgets('dialog Ganti status: konfirmasi -> L03', (tester) async {

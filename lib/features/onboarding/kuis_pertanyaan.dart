@@ -1,14 +1,16 @@
-// L04 - 12 soal kuis onboarding (DESIGN.md bagian 6 L4).
-// Tipe: A nominal, B pilihan ganda, C multi-select (Q5).
+// L04 - 13 soal kuis onboarding (DESIGN.md bagian 6 L4): Q0 nama, Q1..Q12.
+// Tipe: A nominal, B pilihan ganda, C multi-select (Q5), T teks (Q0 nama).
 // Conditional (koreksi PRD b7804c2 = ikut DESIGN L4):
 //   Q3 tampil kalau Q2 != "Ga ngekos"
 //   Q6 tampil kalau Q5 terjawab dan bukan "Ga ada"
 //   Q9 tampil kalau Q8 != "Jarang (...)"
 //   Q4 dan Q12 selalu tampil (nilai 0 kalau tak dijawab, buat fitur KMeans).
 
-enum KuisTipe { nominal, pilihan, multi }
+enum KuisTipe { nominal, pilihan, multi, teks }
 
-/// Jawaban tersimpan di t_jawaban_kuis, per kode Q1..Q12.
+/// Jawaban tersimpan di t_jawaban_kuis, per kode Q0..Q12 (Q0 nama di kolom
+/// jawaban_pilihan - tanpa migrasi skema).
+
 class JawabanKuis {
   const JawabanKuis({this.nominal = const {}, this.pilihan = const {}});
 
@@ -119,8 +121,13 @@ const opsiQ12 = [
   'Lainnya',
 ];
 
-/// Urut Q1..Q12.
+/// Urut Q0 (nama, wajib, tanpa opsi, tak bisa dilewati), lalu Q1..Q12.
 final List<KuisPertanyaan> kuisSemua = [
+  const KuisPertanyaan(
+    kode: 'Q0',
+    tipe: KuisTipe.teks,
+    teks: 'Nama kamu siapa?',
+  ),
   const KuisPertanyaan(
     kode: 'Q1',
     tipe: KuisTipe.nominal,
@@ -217,12 +224,13 @@ final List<KuisPertanyaan> kuisSemua = [
 KuisPertanyaan pertanyaanDari(String kode) =>
     kuisSemua.firstWhere((p) => p.kode == kode);
 
-/// Soal yang tampil untuk kombinasi jawaban ini, urut Q1..Q12.
+/// Soal yang tampil untuk kombinasi jawaban ini, urut Q0..Q12.
 List<KuisPertanyaan> kuisTampil(JawabanKuis jawaban) =>
     kuisSemua.where((p) => p.cocok(jawaban)).toList();
 
-/// Soal sudah punya baris jawaban. Q5/Q12 yang dilewati tetap tersimpan
-/// (teks kosong) dan dihitung terjawab - lihat KuisController.lewati.
+/// Soal sudah punya baris jawaban. Q0 (nama) dan Q5/Q12 yang dilewati
+/// tetap tersimpan di jawaban_pilihan dan dihitung terjawab - lihat
+/// KuisController.lewati.
 bool sudahDijawab(KuisPertanyaan p, JawabanKuis jawaban) =>
     p.tipe == KuisTipe.nominal
         ? jawaban.nominal.containsKey(p.kode)

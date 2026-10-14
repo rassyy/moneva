@@ -17,7 +17,7 @@ import 'ringkas_bulan.dart';
 class HomeController extends PageStateController {
   final sapaan = 'Pagi'.obs;
   final tanggal = ''.obs;
-  final namaUser = 'Rasya'.obs;
+  final namaUser = 'Pengguna'.obs;
 
   /// Badge lonceng L08 + L13 (DESIGN 5.11). Sumber tunggal di
   /// [BadgeBellController]; HomeController cuma mengisi ulang saat muat.
