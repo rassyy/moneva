@@ -1299,7 +1299,9 @@ void main() {
       expect(find.textContaining('Saran kuis'), findsNothing,
           reason: 'pill baru muncul setelah kategori dipilih');
 
-      await tester.tap(find.text('Makanan & Minuman'));
+      // Pratinjau saran di L12 juga punya "Makanan & Minuman" - pakai yang
+      // terakhir di tree (opsi di dalam sheet), biar ga ambigu.
+      await tester.tap(find.text('Makanan & Minuman').last);
       await tester.pump();
       expect(find.text('Saran kuis: Rp 491.803 / bulan'), findsOneWidget);
 
@@ -1417,6 +1419,48 @@ void main() {
       expect(await pasangRencana(helper, uid, kunci, saran), 0,
           reason: 'panggil ulang tanpa baris baru');
       expect(await helper.anggaranDao.periode(uid, kunci), hasLength(5));
+    });
+  });
+
+  group('state kosong dua aksi (T24-3)', () {
+    testWidgets('belum kuis: Tambah Batas utama + Ikuti kuis sekunder',
+        (tester) async {
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaTabAnggaran(tester);
+
+      expect(find.text('Belum ada batas anggaran'), findsOneWidget);
+      expect(find.text('Tambah Batas'), findsOneWidget);
+      expect(find.text('Ikuti kuis'), findsOneWidget);
+
+      // Tambah Batas tetap buka sheet, ga ada jalan buntu ke kuis.
+      await tester.tap(find.text('Tambah Batas'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Tambah Batas Anggaran'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+    });
+
+    testWidgets('sudah kuis: pratinjau saran (nama + rupiah) + dua aksi',
+        (tester) async {
+      await _isiJawabanKuis();
+      await _profil(0.75);
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaTabAnggaran(tester);
+
+      expect(find.text('Pakai rencana kuis'), findsOneWidget);
+      expect(find.text('Tambah Batas'), findsOneWidget);
+
+      // Pratinjau saran: nama kategori kiri + formatRupiah kanan.
+      expect(find.text('Makanan & Minuman'), findsOneWidget);
+      expect(find.text(formatRupiah(491803.28)), findsOneWidget);
+      expect(find.text('Kos & Tempat Tinggal'), findsOneWidget);
+      expect(find.text(formatRupiah(393442.62)), findsOneWidget);
     });
   });
 }

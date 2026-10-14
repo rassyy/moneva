@@ -149,7 +149,9 @@ void main() {
     await tester.tap(find.text('Tambah Batas'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Makanan & Minuman'));
+    // Pratinjau saran di L12 juga punya "Makanan & Minuman" - pakai yang
+    // terakhir di tree (opsi di dalam sheet), biar ga ambigu.
+    await tester.tap(find.text('Makanan & Minuman').last);
     await tester.pump();
 
     expect(find.text('Saran kuis: Rp 491.803 / bulan'), findsOneWidget);

@@ -1,6 +1,6 @@
 // T07 - L07 Hasil Rencana Keuangan:
 // kalkulasi alokasi bulanan dari jawaban kuis (rumus dikonfirmasi pemilik),
-// tampil persis DESIGN.md bagian 6 L07, tombol "Mulai Catat" -> L08.
+// tampil persis DESIGN.md bagian 6 L07, dua pilihan keluar -> L08 (T24-2).
 
 import 'package:flutter/widgets.dart' show Scrollable, Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +16,7 @@ import 'package:moneva/core/widgets/app_button.dart';
 import 'package:moneva/core/widgets/offline_strip.dart';
 import 'package:moneva/core/widgets/skeleton.dart';
 import 'package:moneva/data/database/db_helper.dart';
+import 'package:moneva/features/home/ringkas_bulan.dart';
 import 'package:moneva/features/onboarding/hasil_rencana_controller.dart';
 import 'package:moneva/features/onboarding/kuis_fitur.dart';
 import 'package:moneva/features/onboarding/kuis_pertanyaan.dart';
@@ -50,6 +51,19 @@ double bobot(JawabanKuis j) {
   final belanja = (j.nominalDari('Q9') ?? 0) * frekBulan(j.pilihanDari('Q8'));
   final kos = j.nominalDari('Q3') ?? 0;
   return makan + transport + langganan + belanja + kos;
+}
+
+/// Tunggu snackbar tampil (antrian GetX) lalu nutup sendiri - biar ticker
+/// overlay beres sebelum tes berakhir.
+Future<void> _tutupToast(WidgetTester tester) async {
+  for (var i = 0; i < 10 && !Get.isSnackbarOpen; i++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  for (var i = 0; i < 40 && Get.isSnackbarOpen; i++) {
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+  await tester.pump();
+  expect(Get.isSnackbarOpen, isFalse);
 }
 
 void main() {
@@ -160,7 +174,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    testWidgets('tampil persis DESIGN L07, Mulai Catat -> L08', (tester) async {
+    testWidgets('tampil persis DESIGN L07, Atur sendiri nanti -> L08',
+        (tester) async {
       await isiJawaban();
       await pumpHasil(tester);
 
@@ -196,7 +211,7 @@ void main() {
       expect(find.textContaining('/ bulan'), findsWidgets);
       expect(find.textContaining('maks Rp'), findsWidgets);
 
-      await tester.tap(find.widgetWithText(AppButton, 'Mulai Catat'));
+      await tester.tap(find.widgetWithText(AppButton, 'Atur sendiri nanti'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       // Timer delay 600ms di PageStateController tab L08-L13.
@@ -205,6 +220,74 @@ void main() {
 
       expect(find.text('Beranda'), findsOneWidget);
       expect(find.text('Ini perkiraanmu bulan ini'), findsNothing);
+    });
+
+    testWidgets('"Atur sendiri nanti" langsung ke Beranda, tanpa t_anggaran',
+        (tester) async {
+      await isiJawaban();
+      await pumpHasil(tester);
+
+      Get.toNamed<dynamic>(AppRoutes.hasilRencana);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.widgetWithText(AppButton, 'Atur sendiri nanti'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      // Timer delay 600ms di PageStateController tab L08-L13.
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(find.text('RENCANA KEUANGAN KAMU'), findsNothing);
+
+      final userId = (await helper.userDao.sesiAktif())!['id']! as int;
+      expect(
+        await helper.anggaranDao.periode(
+          userId,
+          PeriodeBulan.dari(DateTime.now()).kunci,
+        ),
+        isEmpty,
+        reason: 'pilihan ini tidak boleh menulis t_anggaran',
+      );
+    });
+
+    testWidgets(
+        'Pakai rekomendasi anggaran: tulis t_anggaran bulan ini + toast',
+        (tester) async {
+      await isiJawaban();
+      await pumpHasil(tester);
+
+      Get.toNamed<dynamic>(AppRoutes.hasilRencana);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(
+        find.widgetWithText(AppButton, 'Pakai rekomendasi anggaran'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(
+        find.text('Anggaran dari rencana kuis sudah dipasang'),
+        findsOneWidget,
+        reason: 'toast konfirmasi tetap tampil setelah pindah L08',
+      );
+
+      final userId = (await helper.userDao.sesiAktif())!['id']! as int;
+      expect(
+        await helper.anggaranDao.periode(
+          userId,
+          PeriodeBulan.dari(DateTime.now()).kunci,
+        ),
+        hasLength(5),
+        reason: '5 kategori jawaban contoh dapat alokasi > 0',
+      );
+
+      await _tutupToast(tester);
     });
 
     testWidgets('state loading skeleton + offline strip', (tester) async {

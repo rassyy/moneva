@@ -65,8 +65,10 @@ class AnggaranView extends GetView<AnggaranController> {
 }
 
 /// State kosong (DESIGN L12 state): belum ada anggaran untuk periode aktif.
-/// Setelah kuis jalan ada dua aksi - "Pakai rencana kuis" (isi otomatis
-/// dari hasil kuis, T22) + "Tambah Batas" (manual seperti sekarang).
+/// Varian belum kuis: "Tambah Batas" (utama, manual) + "Ikuti kuis"
+/// (sekunder, L04) - dua-duanya boleh, user ga dikunci di kuis.
+/// Varian sudah kuis (T22): "Pakai rencana kuis" (isi otomatis) + "Tambah
+/// Batas" (manual), plus pratinjau saran alokasi per kategori.
 class _Kosong extends StatelessWidget {
   const _Kosong({required this.controller});
 
@@ -101,22 +103,21 @@ class _Kosong extends StatelessWidget {
                 ? 'Belum ada batas anggaran'
                 : 'Anggaran bulan ini belum ada',
             sub: belumKuis
-                ? 'Ikuti kuis dulu, nanti batasnya ikut gaya hidupmu.'
+                ? 'Atur batas per kategori sendiri atau ikut kuis buat rekomendasinya.'
                 : 'Tambah batas per kategori biar tahu sisa uangmu.',
-            aksiLabel: belumKuis ? 'Ikuti kuis' : 'Pakai rencana kuis',
-            onAksi: belumKuis ? controller.keKuis : _pakaiRencana,
-            aksiVariant: belumKuis
-                ? AppButtonVariant.secondary
-                : AppButtonVariant.primary,
-            aksiLabel2: belumKuis ? null : 'Tambah Batas',
-            onAksi2: belumKuis ? null : controller.bukaSheet,
+            aksiLabel: belumKuis ? 'Tambah Batas' : 'Pakai rencana kuis',
+            onAksi: belumKuis ? controller.bukaSheet : _pakaiRencana,
+            aksiVariant: AppButtonVariant.primary,
+            aksiLabel2: belumKuis ? 'Ikuti kuis' : 'Tambah Batas',
+            onAksi2: belumKuis ? controller.keKuis : controller.bukaSheet,
           ),
         ),
+        if (!belumKuis) _PratinjauSaran(controller: controller),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Text(
-belumKuis
-                ? 'Atau atur sendiri batasnya per kategori.'
+            belumKuis
+                ? 'Atur sendiri atau ikuti kuis, dua-duanya boleh.'
                 : 'Batas per kategori dipakai buat hitung sisa.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontSize: 12,
@@ -127,6 +128,60 @@ belumKuis
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Pratinjau saran alokasi kuis di varian sudah kuis - nama kategori kiri,
+/// nominal kanan (12px sekunder). Tinggi dibatasi 180 biar ga meluber di
+/// layar sempit; saran kosong cuma kasih satu teks kecil.
+class _PratinjauSaran extends StatelessWidget {
+  const _PratinjauSaran({required this.controller});
+
+  final AnggaranController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final saran = controller.saranKuis.entries.toList();
+    final gaya = Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 12,
+          color: AppColors.textSecondary,
+        );
+
+    if (saran.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text('Belum ada saran alokasi dari kuis.', style: gaya),
+      );
+    }
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 180),
+      child: ListView.builder(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(bottom: 8),
+        itemCount: saran.length,
+        itemBuilder: (context, i) {
+          final entri = saran[i];
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    controller.namaKategori(entri.key),
+                    style: gaya,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(formatRupiah(entri.value), style: gaya),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
