@@ -57,8 +57,10 @@ Future<int> _akunStatusMahasiswa() async {
   return uid;
 }
 
-/// Q1..Q5 terjawab (5 soal pertama) - sisanya menyusul setelah resume.
-Future<void> _jawabLima(int uid) async {
+/// Q0 (nama) + Q1..Q5 terjawab (6 soal pertama) - sisanya menyusul setelah
+/// resume.
+Future<void> _jawabEnam(int uid) async {
+  await helper.jawabanKuisDao.simpan(uid, 'Q0', pilihan: 'Budi');
   await helper.jawabanKuisDao.simpan(uid, 'Q1', nominal: 1500000);
   await helper.jawabanKuisDao.simpan(uid, 'Q2', pilihan: 'Udah, gua yang bayar');
   await helper.jawabanKuisDao.simpan(uid, 'Q3', nominal: 600000);
@@ -66,15 +68,19 @@ Future<void> _jawabLima(int uid) async {
   await helper.jawabanKuisDao.simpan(uid, 'Q5', pilihan: 'Streaming');
 }
 
-/// Jawab semua kode soal (termasuk conditional Q3/Q6/Q9) biar pasti
-/// lengkap untuk status mahasiswa maupun umum.
+/// Jawab semua kode soal (termasuk Q0 nama dan conditional Q3/Q6/Q9) biar
+/// pasti lengkap untuk status mahasiswa maupun umum.
 Future<void> _jawabPenuh(int uid) async {
   for (final p in kuisSemua) {
     await helper.jawabanKuisDao.simpan(
       uid,
       p.kode,
       nominal: p.tipe == KuisTipe.nominal ? 10000 : null,
-      pilihan: p.tipe == KuisTipe.nominal ? null : p.opsi.first,
+      pilihan: p.tipe == KuisTipe.nominal
+          ? null
+          : p.tipe == KuisTipe.teks
+              ? 'Budi'
+              : p.opsi.first,
     );
   }
 }
@@ -97,11 +103,11 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('5 jawaban tersimpan: splash -> kuis lanjut di soal ke-6', (
+  testWidgets('Q0 + 5 jawaban tersimpan: splash -> kuis lanjut di Q6', (
     tester,
   ) async {
     final uid = await _akunStatusMahasiswa();
-    await _jawabLima(uid);
+    await _jawabEnam(uid);
 
     await _pumpSplash(tester);
     await _lewatiSplash(tester);

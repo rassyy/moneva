@@ -9,11 +9,16 @@ import '../../data/database/db_helper.dart';
 import 'kuis_pertanyaan.dart';
 
 /// L04 Kuis Onboarding (DESIGN.md bagian 6 L4):
-/// 1 layar 1 soal, progres nomor/12, jawaban disimpan bertahap ke
-/// t_jawaban_kuis (upsert per kode Q1..Q12) setiap kali pindah soal.
+/// 1 layar 1 soal, progres nomor/13, jawaban disimpan bertahap ke
+/// t_jawaban_kuis (upsert per kode Q0..Q12) setiap kali pindah soal.
+/// Q0 (nama) juga menulis t_user.nama biar sapaan L08 ikut nama asli.
 class KuisController extends PageStateController {
   final nominalCtrl = TextEditingController();
   final fokusNominal = FocusNode();
+
+  /// Field nama (Q0) - teks biasa, bukan angka.
+  final teksCtrl = TextEditingController();
+
   final pilihan = RxnString();
   final multi = <String>[].obs;
   final menyimpan = false.obs;
@@ -21,6 +26,9 @@ class KuisController extends PageStateController {
   /// Penanda isi field nominal berubah - Obx di tombol Lanjut baca ini
   /// (teks TextEditingController bukan Rx).
   final nominalBaru = 0.obs;
+
+  /// Penanda isi field nama (Q0) berubah - pola sama dengan [nominalBaru].
+  final teksBaru = 0.obs;
 
   /// Error simpan / nilai nominal tak valid (state error inline).
   final errorIsi = RxnString();
@@ -35,7 +43,8 @@ class KuisController extends PageStateController {
   @override
   void onInit() {
     super.onInit();
-    // Nominal diformat titik ribuan saat blur (DESIGN L4 validasi).
+    // Nominal diformat titik ribuan live saat ketik; blur tetap jaring
+    // pengaman format (DESIGN L4 validasi).
     fokusNominal.addListener(_formatSaatBlur);
   }
 
@@ -49,8 +58,22 @@ class KuisController extends PageStateController {
     nominalBaru.refresh();
   }
 
-  void ubahNominal(String _) {
+  /// Field nominal: buang semua yang bukan angka lalu pasang titik ribuan
+  /// (live - sama pola dengan field nominal L09). [_formatSaatBlur] tetap
+  /// jalan sebagai jaring pengaman saat blur.
+  void ubahNominal(String teks) {
+    final angka = bacaNominal(teks);
+    nominalCtrl.text = formatRibuan(angka);
+    nominalCtrl.selection = TextSelection.collapsed(
+      offset: nominalCtrl.text.length,
+    );
     nominalBaru.refresh();
+    errorIsi.value = null;
+  }
+
+  /// Field nama (Q0): beri tanda berubah + bersihkan error simpan.
+  void ubahTeks(String _) {
+    teksBaru.refresh();
     errorIsi.value = null;
   }
 
@@ -61,10 +84,14 @@ class KuisController extends PageStateController {
 
   List<KuisPertanyaan> get tampil => kuisTampil(jawaban);
 
-  int get nomor => aktif?.nomor ?? 12;
+  /// Nomor soal di daftar yang tampil (1-based) - Q0 = nomor 1.
+  int get nomor {
+    final i = tampil.indexWhere((p) => p.kode == kode.value);
+    return i < 0 ? 1 : i + 1;
+  }
 
-  /// Bar progres: lebar = nomor / 12 (DESIGN L4 butir 2).
-  double get progres => (nomor / 12).clamp(0.0, 1.0);
+  /// Bar progres: lebar = nomor / jumlah soal (DESIGN L4 butir 2).
+  double get progres => (nomor / kuisSemua.length).clamp(0.0, 1.0);
 
   /// Lewati (opsional) cuma buat Q5 dan Q12.
   bool get bolehLewati => aktif?.bisaLewati ?? false;
@@ -114,6 +141,8 @@ class KuisController extends PageStateController {
         multi
           ..clear()
           ..addAll(jawaban.multiDari(p.kode));
+      case KuisTipe.teks:
+        teksCtrl.text = jawaban.pilihanDari(p.kode) ?? '';
     }
   }
 
@@ -141,6 +170,18 @@ class KuisController extends PageStateController {
     );
   }
 
+  /// Pesan di bawah field nama (Q0) - kosong kalau belum diketik apa pun.
+  /// Wajib isi diatur [bisaLanjut] (tombol Lanjut mati), pesan ini cuma
+  /// untuk panjang karakter di luar batas 2..30.
+  String? get errorTeks {
+    teksBaru.value; // dependensi Obx
+    final teks = teksCtrl.text.trim();
+    if (teks.isEmpty || aktif?.tipe != KuisTipe.teks) return null;
+    if (teks.length < 2) return 'Minimal 2 karakter';
+    if (teks.length > 30) return 'Maksimal 30 karakter';
+    return null;
+  }
+
   bool get bisaLanjut {
     nominalBaru.value; // dependensi Obx
     final p = aktif;
@@ -154,6 +195,10 @@ class KuisController extends PageStateController {
         return pilihan.value != null;
       case KuisTipe.multi:
         return multi.isNotEmpty;
+      case KuisTipe.teks:
+        teksBaru.value; // dependensi Obx - tombol Lanjut Q0 wajib refresh
+        if (teksCtrl.text.trim().isEmpty) return false;
+        return errorTeks == null;
     }
   }
 
@@ -195,15 +240,24 @@ class KuisController extends PageStateController {
         KuisTipe.nominal => null,
         KuisTipe.pilihan => pilihan.value,
         KuisTipe.multi => multi.join(', '),
+        KuisTipe.teks => teksCtrl.text.trim(),
       },
     );
-    if (ok) await _majuDari(p.kode);
+    if (!ok) return;
+    // Q0 (nama): jawaban juga langsung ditulis ke t_user.nama - sapaan L08
+    // dan profil L13 langsung pakai nama asli, bukan nama default.
+    if (p.tipe == KuisTipe.teks && !await _simpanNama(teksCtrl.text.trim())) {
+      return;
+    }
+    await _majuDari(p.kode);
   }
 
   /// Link "Lewati (opsional)" - jawaban dikosongkan lalu lanjut.
   Future<void> lewati() async {
     final p = aktif;
-    if (p == null || menyimpan.value) return;
+    // Q0 (nama) wajib diisi - tak ada link Lewati; jaga-jaga kalau dipanggil
+    // langsung dari luar layar.
+    if (p == null || p.tipe == KuisTipe.teks || menyimpan.value) return;
     final ok = await _simpanPertanyaan(p, nominal: null, pilihanTeks: '');
     if (ok) await _majuDari(p.kode);
   }
@@ -248,6 +302,19 @@ class KuisController extends PageStateController {
     }
   }
 
+  /// Q0: tulis jawaban nama ke t_user.nama. Kalau gagal, pesan error simpan
+  /// muncul dan soal tidak dimajukan (jawaban Q0 sudah tersimpan, bisa
+  /// ditekan Lanjut lagi).
+  Future<bool> _simpanNama(String nama) async {
+    try {
+      await Get.find<DbHelper>().userDao.update(userId!, {'nama': nama});
+      return true;
+    } catch (_) {
+      errorIsi.value = 'Belum tersimpan, coba lagi';
+      return false;
+    }
+  }
+
   Future<void> _majuDari(String kodeAsal) async {
     final list = tampil;
     var i = list.indexWhere((p) => p.kode == kodeAsal);
@@ -286,6 +353,7 @@ class KuisController extends PageStateController {
   void onClose() {
     nominalCtrl.dispose();
     fokusNominal.dispose();
+    teksCtrl.dispose();
     super.onClose();
   }
 }

@@ -15,8 +15,9 @@ import 'kuis_controller.dart';
 import 'kuis_pertanyaan.dart';
 
 /// L04 Kuis Onboarding (DESIGN.md bagian 6 L4):
-/// top bar ← + judul tengah, bar progres 8px nomor/12, satu soal per layar,
-/// tipe A nominal / B pilihan / C multi-select, Lanjut menempel bawah.
+/// top bar ← + judul tengah, bar progres 8px nomor/13, satu soal per layar,
+/// tipe A nominal / B pilihan / C multi-select / T teks (Q0 nama), Lanjut
+/// menempel bawah.
 class KuisView extends GetView<KuisController> {
   const KuisView({super.key});
 
@@ -144,7 +145,7 @@ class _IsiKuis extends GetView<KuisController> {
                     const SizedBox(height: 24),
                     Text(
                       p.teksUntuk(controller.statusUser),
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: teks.titleLarge,
                     ),
@@ -152,7 +153,7 @@ class _IsiKuis extends GetView<KuisController> {
                       const SizedBox(height: 4),
                       Text(
                         p.helper!,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: teks.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
@@ -212,7 +213,7 @@ class _Progres extends StatelessWidget {
         const SizedBox(height: 4),
         Obx(
           () => Text(
-            '${controller.nomor} dari 12',
+            '${controller.nomor} dari ${kuisSemua.length}',
             style: teks.bodySmall?.copyWith(fontSize: 12),
           ),
         ),
@@ -236,6 +237,8 @@ class _Jawaban extends StatelessWidget {
         return _Pilihan(controller: controller, pertanyaan: pertanyaan);
       case KuisTipe.multi:
         return _Multi(controller: controller, pertanyaan: pertanyaan);
+      case KuisTipe.teks:
+        return _Teks(controller: controller, pertanyaan: pertanyaan);
     }
   }
 }
@@ -260,8 +263,12 @@ class _Nominal extends StatelessWidget {
             onTap: () =>
                 FocusScope.of(context).requestFocus(controller.fokusNominal),
             child: Container(
-              height: 88,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              // Tinggi 88 jadi batas bawah - teks besar tetap lega (T23).
+              constraints: const BoxConstraints(minHeight: 88),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(12),
@@ -277,26 +284,33 @@ class _Nominal extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      controller: controller.nominalCtrl,
-                      focusNode: controller.fokusNominal,
-                      onChanged: controller.ubahNominal,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => controller.fokusNominal.unfocus(),
-                      style: teks.displaySmall?.copyWith(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      decoration: const InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        errorBorder: InputBorder.none,
-                        focusedErrorBorder: InputBorder.none,
-                        hintText: '0',
-                        hintStyle: TextStyle(color: AppColors.textDisabled),
+                    // Font nominal mengecil sendiri kalau layar/teks kecil.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: IntrinsicWidth(
+                        child: TextField(
+                          controller: controller.nominalCtrl,
+                          focusNode: controller.fokusNominal,
+                          onChanged: controller.ubahNominal,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => controller.fokusNominal.unfocus(),
+                          style: teks.displaySmall?.copyWith(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: const InputDecoration(
+                            isDense: true,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
+                            hintText: '0',
+                            hintStyle: TextStyle(color: AppColors.textDisabled),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -306,7 +320,8 @@ class _Nominal extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           SizedBox(
-            height: 16,
+            // Ruang pesan error nominal; kosong = jaga jarak 16px.
+            height: error == null ? 16 : null,
             child: error == null
                 ? null
                 : Text(
@@ -317,6 +332,72 @@ class _Nominal extends StatelessWidget {
                     ),
                   ),
           ),
+        ],
+      );
+    });
+  }
+}
+
+/// Field nama (Q0): kartu TextField seperti field nominal, pesan error
+/// panjang karakter muncul di bawahnya (wajib isi = tombol Lanjut mati).
+class _Teks extends StatelessWidget {
+  const _Teks({required this.controller, required this.pertanyaan});
+
+  final KuisController controller;
+  final KuisPertanyaan pertanyaan;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+
+    return Obx(() {
+      final error = controller.errorTeks;
+      final garis = error != null ? AppColors.danger : AppColors.border;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: garis,
+                width: error != null ? 2 : 1,
+              ),
+            ),
+            child: TextField(
+              controller: controller.teksCtrl,
+              onChanged: controller.ubahTeks,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              style: teks.bodyLarge,
+              decoration: const InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                hintText: 'Tulis namamu',
+                hintStyle: TextStyle(color: AppColors.textDisabled),
+              ),
+            ),
+          ),
+          if (error != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              error,
+              style: teks.bodySmall?.copyWith(
+                fontSize: 12,
+                color: AppColors.danger,
+              ),
+            ),
+          ],
         ],
       );
     });
@@ -344,8 +425,12 @@ class _Pilihan extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                // Tinggi 48 jadi batas bawah - opsi panjang melebar sendiri.
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
