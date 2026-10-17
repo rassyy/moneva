@@ -305,14 +305,16 @@ Tanpa elemen lain, tanpa tombol. Durasi 1.5s → L2 (atau L8 kalau sesi aktif).
 - Primary "Lanjut" menempel bawah (disabled kalau belum pilih).
 - **Konsekuensi pilihan** (dipakai L4 dan L7): Umum ganti teks Q3 jadi "Tempat tinggal per bulan", Q4 jadi "Transportasi kerja per minggu", Q12 ganti opsi "Bayar cicilan" jadi "Bayar cicilan SPP/UKT".
 
-### L4 - Kuis Onboarding (template, ulang 12x)
+### L4 - Kuis Onboarding (template, ulang 13x)
+
+Deviasi 2026-10-17 (T23, disetujui user): tambah Q0 "Nama kamu siapa?" (tipe teks, wajib, tanpa Lewati, urutan pertama). Jawaban Q0 disimpan di kolom `jawaban_pilihan` `t_jawaban_kuis` (tanpa migrasi skema) dan menulis `t_user.nama` supaya sapaan L08 + profil L13 pakai nama asli. Default sapaan fallback diganti "Pengguna" (sebelumnya "Rasya", hardcoded). Nominal diformat titik ribuan LIVE saat ketik (sebelumnya cuma saat blur), mengikuti pola L09. Nominal card dan kartu opsi dibuat fleksibel (tanpa tinggi fixed 88/48) demi responsif di medium phone.
 Struktur:
 1. Top bar: ← (kiri) + judul tengah "Kuis Keuangan".
-2. Progress: bar 8 tinggi `primary` lebar 25% (3 dari 12) + label "3 dari 12" 12 `text-secondary` kanan bawah.
-3. Pertanyaan 20/700, max 2 baris.
+2. Progress: bar 8 tinggi `primary` (nomor/13) + label "3 dari 13" 12 `text-secondary` kanan bawah (konstan 13, soal conditional bikin jumlah tampil variatif).
+3. Pertanyaan 20/700, max 3 baris.
 4. Helper 14 `text-secondary` 1 baris (opsional).
 5. Area jawaban.
-6. Primary "Lanjut" menempel bawah. Disabled kalau wajib belum diisi. Link "Lewati (opsional)" 12 `text-secondary` di bawah, cuma buat Q5/Q12.
+6. Primary "Lanjut" menempel bawah. Disabled kalau wajib belum diisi. Link "Lewati (opsional)" 12 `text-secondary` di bawah, cuma buat Q5/Q12 (Q0 tak bisa dilewati).
 
 Tiga tipe jawaban (satu layar cuma pakai SATU tipe):
 
@@ -370,7 +372,9 @@ Geser ke kiri/tombol Lanjut maju. Jawaban tersimpan lokal tiap kali pindah.
    Contoh: "Pola makan kamu Rp 25.000/hari, padahal budget sisa cuma Rp 15.000/hari."
 5. Judul "Alokasi per kategori" 16/600 + daftar 9 baris:
    ikon 24 (latar warna kategori 15%) · nama 14/600 · kanan 2 baris: "Rp 450.000 / bulan" 14/700 + "maks Rp 15.000/hari" 12 `text-secondary`.
-6. Primary penuh "Mulai Catat" → L8.
+6. Dua pilihan di area bawah (T24, 2026-10-17, disetujui user):
+   - Primary "Pakai rekomendasi anggaran" → pasang saran alokasi kuis untuk periode bulan berjalan (`lib/data/rencana_anggaran.dart` `pasangRencana`), snackbar sukses/laporan 0 baris, lalu → L8. Kalau 0 baris (kuis ulang + baris lama sudah ada) user diarahkan ke L12.
+   - Secondary "Atur sendiri nanti" → langsung L8 tanpa memasang apa pun.
 
 Kategori yang tampil: semua kecuali "Lainnya" (dapat 0 alokasi default, muncul di L12 saja).
 
@@ -440,6 +444,11 @@ State: loading skeleton 6 baris · kosong (belum ada transaksi / filter ga cocok
    Setelah hapus: balik ke L10 + toast "Transaksi dihapus" + aksi Undo 5 detik.
 
 ### L12 - Anggaran
+
+Deviasi 2026-10-17 (T24, disetujui user): state kosong TIDAK mengunci user di kuis.
+- Varian belum kuis: dua aksi — "Tambah Batas" (primary, buka sheet manual) + "Ikuti kuis" (secondary, L04). Sebelumnya cuma "Ikuti kuis", user marah karena terpaksa kuis dulu.
+- Varian sudah kuis: "Pakai rencana kuis" (primary) + "Tambah Batas" (secondary) + pratinjau daftar saran alokasi (nama kategori + nominal, maks tinggi 180) di atas tombol.
+
 1. Top bar: "Anggaran" 20/700 + chip periode "Oktober 2025" (tap → bulan sebelumnya/berikutnya).
 2. Kartu ringkasan 3 kolom: Total · Terpakai · Sisa. Kolom "Sisa" pakai `display` kecil 20/700.
    Kalau sisa minus: nilai `danger` + teks "lewat".
