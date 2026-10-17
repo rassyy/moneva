@@ -22,6 +22,7 @@ import 'package:moneva/core/widgets/main_bottom_nav.dart';
 import 'package:moneva/core/widgets/offline_strip.dart';
 import 'package:moneva/core/widgets/skeleton.dart';
 import 'package:moneva/data/database/db_helper.dart';
+import 'package:moneva/data/rencana_anggaran.dart';
 import 'package:moneva/features/anggaran/anggaran_controller.dart';
 import 'package:moneva/features/anggaran/anggaran_model.dart';
 import 'package:moneva/features/anggaran/anggaran_view.dart';
@@ -1298,7 +1299,9 @@ void main() {
       expect(find.textContaining('Saran kuis'), findsNothing,
           reason: 'pill baru muncul setelah kategori dipilih');
 
-      await tester.tap(find.text('Makanan & Minuman'));
+      // Pratinjau saran di L12 juga punya "Makanan & Minuman" - pakai yang
+      // terakhir di tree (opsi di dalam sheet), biar ga ambigu.
+      await tester.tap(find.text('Makanan & Minuman').last);
       await tester.pump();
       expect(find.text('Saran kuis: Rp 491.803 / bulan'), findsOneWidget);
 
@@ -1345,6 +1348,119 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
+    });
+  });
+
+  group('helper rencana kuis (T24)', () {
+    Future<List<Map<String, Object?>>> kategoriOpsi() async => [
+          ...await helper.kategoriDao.bawaan(),
+          ...await helper.kategoriDao.milikUser(await _userIdSesi()),
+        ];
+
+    test('hitungSaranKuis: alokasi > 0 saja, mapping nama -> id', () async {
+      await _isiJawabanKuis();
+      final saran = await hitungSaranKuis(
+        helper,
+        await _userIdSesi(),
+        await kategoriOpsi(),
+      );
+
+      expect(saran.keys, unorderedEquals([1, 2, 4, 6, 7]),
+          reason: 'Makanan, Transportasi, Belanja, Kos, Tagihan');
+      expect(saran[1], closeTo(491803.28, 0.01));
+      expect(saran[6], closeTo(393442.62, 0.01));
+      expect(saran[2], closeTo(131147.54, 0.01));
+      expect(saran[4], closeTo(118032.79, 0.01));
+      expect(saran[7], closeTo(65573.77, 0.01));
+      expect(saran.values.every((v) => v > 0), isTrue,
+          reason: 'alokasi 0 tidak ikut masuk');
+    });
+
+    test('hitungSaranKuis: tanpa jawaban kuis hasilnya kosong', () async {
+      final saran = await hitungSaranKuis(
+        helper,
+        await _userIdSesi(),
+        await kategoriOpsi(),
+      );
+      expect(saran, isEmpty);
+    });
+
+    test('pasangRencana: isi kategori kosong, tidak timpa baris ada',
+        () async {
+      await _isiJawabanKuis();
+      await _batas(kategoriId: 1, nominal: 123456);
+      final uid = await _userIdSesi();
+      final kunci = PeriodeBulan.dari(DateTime.now()).kunci;
+      final saran = await hitungSaranKuis(helper, uid, await kategoriOpsi());
+
+      final n = await pasangRencana(helper, uid, kunci, saran);
+      expect(n, 4, reason: '5 saran - Makanan sudah ada baris');
+
+      final perId = <int, double>{
+        for (final b in await helper.anggaranDao.periode(uid, kunci))
+          (b['kategori_id'] as num).toInt():
+              (b['batas_nominal'] as num).toDouble(),
+      };
+      expect(perId, hasLength(5));
+      expect(perId[1], 123456, reason: 'batas lama tidak ditimpa');
+      expect(perId[2], 131147);
+      expect(perId[4], 118032);
+      expect(perId[6], 393442);
+      expect(perId[7], 65573);
+    });
+
+    test('pasangRencana: semua baris sudah ada, hasil 0', () async {
+      await _isiJawabanKuis();
+      final uid = await _userIdSesi();
+      final kunci = PeriodeBulan.dari(DateTime.now()).kunci;
+      final saran = await hitungSaranKuis(helper, uid, await kategoriOpsi());
+      await pasangRencana(helper, uid, kunci, saran);
+
+      expect(await pasangRencana(helper, uid, kunci, saran), 0,
+          reason: 'panggil ulang tanpa baris baru');
+      expect(await helper.anggaranDao.periode(uid, kunci), hasLength(5));
+    });
+  });
+
+  group('state kosong dua aksi (T24-3)', () {
+    testWidgets('belum kuis: Tambah Batas utama + Ikuti kuis sekunder',
+        (tester) async {
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaTabAnggaran(tester);
+
+      expect(find.text('Belum ada batas anggaran'), findsOneWidget);
+      expect(find.text('Tambah Batas'), findsOneWidget);
+      expect(find.text('Ikuti kuis'), findsOneWidget);
+
+      // Tambah Batas tetap buka sheet, ga ada jalan buntu ke kuis.
+      await tester.tap(find.text('Tambah Batas'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Tambah Batas Anggaran'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+    });
+
+    testWidgets('sudah kuis: pratinjau saran (nama + rupiah) + dua aksi',
+        (tester) async {
+      await _isiJawabanKuis();
+      await _profil(0.75);
+      await _pumpApp(tester);
+      await _tungguMuat(tester);
+      await _bukaTabAnggaran(tester);
+
+      expect(find.text('Pakai rencana kuis'), findsOneWidget);
+      expect(find.text('Tambah Batas'), findsOneWidget);
+
+      // Pratinjau saran: nama kategori kiri + formatRupiah kanan.
+      expect(find.text('Makanan & Minuman'), findsOneWidget);
+      expect(find.text(formatRupiah(491803.28)), findsOneWidget);
+      expect(find.text('Kos & Tempat Tinggal'), findsOneWidget);
+      expect(find.text(formatRupiah(393442.62)), findsOneWidget);
     });
   });
 }

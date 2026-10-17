@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/connectivity/connectivity_controller.dart';
-import '../../core/locale/locale_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatter.dart';
@@ -21,7 +20,8 @@ import 'rencana_alokasi.dart';
 /// L07 Hasil Rencana Keuangan (DESIGN.md bagian 6 L07) - persis butir 1..6:
 /// overline + judul, card-tonal ringkasan 3 baris, chip profil, panel
 /// peringatan (kalau kebiasaan ga muat), daftar alokasi per kategori,
-/// tombol "Mulai Catat" -> L08.
+/// dua pilihan keluar: "Pakai rekomendasi anggaran" atau "Atur sendiri
+/// nanti" -> L08.
 class HasilRencanaView extends GetView<HasilRencanaController> {
   const HasilRencanaView({super.key});
 
@@ -177,13 +177,24 @@ class _Isi extends GetView<HasilRencanaController> {
           ),
         ),
 
-        // 6. tombol utama -> L08
+        // 6. dua pilihan keluar -> L08 (T24-2)
         Container(
           color: AppColors.surface,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: AppButton(
-            label: Get.find<LocaleController>().tr('start'),
-            onPressed: controller.mulaiCatat,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppButton(
+                label: 'Pakai rekomendasi anggaran',
+                onPressed: controller.pakaiRekomendasiAnggaran,
+              ),
+              const SizedBox(height: 8),
+              AppButton(
+                label: 'Atur sendiri nanti',
+                variant: AppButtonVariant.secondary,
+                onPressed: controller.aturSendiriNanti,
+              ),
+            ],
           ),
         ),
       ],

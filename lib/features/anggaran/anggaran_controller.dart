@@ -8,9 +8,8 @@ import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../core/utils/formatter.dart' as fmt;
 import '../../data/database/db_helper.dart';
+import '../../data/rencana_anggaran.dart';
 import '../home/ringkas_bulan.dart';
-import '../onboarding/kuis_pertanyaan.dart';
-import '../onboarding/rencana_alokasi.dart';
 import '../shell/shell_controller.dart';
 import 'anggaran_model.dart';
 import 'anggaran_sheet.dart';
@@ -108,7 +107,7 @@ class AnggaranController extends PageStateController {
       ...await db.kategoriDao.milikUser(userId!),
     ];
 
-    saranKuis = await _hitungSaran(db, userId!);
+    saranKuis = await hitungSaranKuis(db, userId!, kategoriOpsi);
     adaJawabanKuis =
         (await db.jawabanKuisDao.byUser(userId!)).isNotEmpty;
 
@@ -263,21 +262,9 @@ class AnggaranController extends PageStateController {
   Future<int> pakaiRencanaKuis() async {
     if (userId == null) return 0;
     final db = Get.find<DbHelper>();
-    saranKuis = await _hitungSaran(db, userId!);
+    saranKuis = await hitungSaranKuis(db, userId!, kategoriOpsi);
 
-    var terisi = 0;
-    for (final saran in saranKuis.entries) {
-      if (await db.anggaranDao.sudahAda(userId!, saran.key, periode.kunci)) {
-        continue;
-      }
-      await db.anggaranDao.insert({
-        'user_id': userId!,
-        'kategori_id': saran.key,
-        'periode': periode.kunci,
-        'batas_nominal': saran.value.toInt().toDouble(),
-      });
-      terisi++;
-    }
+    final terisi = await pasangRencana(db, userId!, periode.kunci, saranKuis);
     await muat();
     return terisi;
   }
@@ -286,34 +273,6 @@ class AnggaranController extends PageStateController {
   /// 0 = tanpa saran (pill "Saran kuis" tidak dirender).
   double saranUntuk(int? kategoriId) =>
       kategoriId == null ? 0 : saranKuis[kategoriId] ?? 0;
-
-  /// Hitung saran per kategori: baca t_jawaban_kuis lalu hitungRencana
-  /// (rumus T07 di rencana_alokasi.dart - tidak diduplikasi), mapping
-  /// nama -> id dari t_kategori. Hanya alokasi > 0 yang masuk.
-  Future<Map<int, double>> _hitungSaran(DbHelper db, int userId) async {
-    final rows = await db.jawabanKuisDao.byUser(userId);
-    final rencana = hitungRencana(
-      JawabanKuis.dariBaris(rows),
-      kategoriSeed: DbHelper.kategoriBawaanSeed,
-    );
-
-    final idDariNama = <String, int>{};
-    for (final k in kategoriOpsi) {
-      final nama = k['nama']! as String;
-      final id = (k['id'] as num?)?.toInt();
-      if (id == null) continue;
-      idDariNama.putIfAbsent(nama, () => id);
-    }
-
-    final saran = <int, double>{};
-    for (final kat in rencana.kategori) {
-      if (kat.alokasi <= 0) continue;
-      final id = idDariNama[kat.nama];
-      if (id == null) continue;
-      saran[id] = kat.alokasi;
-    }
-    return saran;
-  }
 
   /// Buka sheet Ubah/Tambah batas (DESIGN 5.12 + L12 butir 6).
   /// [barisDipilih] null = tambah batas baru, ada = ubah batas kategori itu.

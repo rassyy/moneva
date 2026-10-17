@@ -219,7 +219,7 @@ Future<void> _onboardingSampaiBeranda(WidgetTester tester) async {
     await _muat(tester, ms: 500);
   }
   expect(find.text('RENCANA KEUANGAN KAMU'), findsOneWidget);
-  await _tap(tester, find.widgetWithText(AppButton, 'Mulai Catat'));
+  await _tap(tester, find.widgetWithText(AppButton, 'Atur sendiri nanti'));
 
   expect(find.byType(ShellView), findsOneWidget);
   await _muat(tester);
@@ -348,7 +348,7 @@ Future<void> _isiBatas(
   await _tap(tester, find.byTooltip('Tambah batas'));
   expect(find.text('Tambah Batas Anggaran'), findsOneWidget);
 
-  await _tap(tester, find.text(kategori));
+  await _tap(tester, find.text(kategori).last);
   await tester.enterText(find.byKey(const Key('field-batas')), batas);
   await tester.pump();
 

@@ -6,13 +6,18 @@ import '../../ai/ai_service.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/state/page_state_controller.dart';
 import '../../data/database/db_helper.dart';
+import '../../data/rencana_anggaran.dart';
+import '../home/ringkas_bulan.dart';
 import 'kuis_fitur.dart';
 import 'kuis_pertanyaan.dart';
 import 'rencana_alokasi.dart';
 
 /// L07 Hasil Rencana Keuangan (DESIGN.md bagian 6 L07):
 /// baca jawaban kuis dari t_jawaban_kuis lalu hitung alokasi bulanan
-/// (lihat rencana_alokasi.dart). Lanjut "Mulai Catat" -> L08 (stack bersih).
+/// (lihat rencana_alokasi.dart). Dua pilihan keluar L07 (T24-2):
+/// "Pakai rekomendasi anggaran" pasang saran kuis ke t_anggaran bulan
+/// berjalan lalu ke L08, atau "Atur sendiri nanti" langsung L08 tanpa
+/// menulis t_anggaran.
 ///
 /// T18: setelah alokasi dihitung, jawaban kuis yang sama dikirim ke
 /// AiService.profilDariJawaban() (K-Means on-device). Yang disimpan ke
@@ -28,6 +33,9 @@ class HasilRencanaController extends PageStateController {
   /// ambang bawaan 0.75.
   double? skorSensitivitas;
   String? tone;
+
+  /// id user sesi aktif (diisi [ambilData]) - dipakai aksi pilihan L07.
+  int? userId;
 
   /// Hook tes: ganti pemanggilan K-Means tanpa muat model TFLite
   /// (pola sama dengan TambahTransaksiController.kategorikanUji).
@@ -56,23 +64,23 @@ class HasilRencanaController extends PageStateController {
     final db = Get.find<DbHelper>();
     final user = await db.userDao.sesiAktif();
     if (user == null) return false;
-    final userId = user['id']! as int;
+    userId = user['id']! as int;
 
     statusUser = (user['status'] as String?) ?? 'mahasiswa';
-    final rows = await db.jawabanKuisDao.byUser(userId);
+    final rows = await db.jawabanKuisDao.byUser(userId!);
     jawaban = JawabanKuis.dariBaris(rows);
     rencana = hitungRencana(jawaban, kategoriSeed: DbHelper.kategoriBawaanSeed);
 
     if (profilUji != null) {
       // Jalur hook tes: deterministik, muat selesai sebelum status siap.
-      await _profilDenganKMeans(db, userId);
+      await _profilDenganKMeans(db, userId!);
     } else {
       // Model K-Means itu OPSIONAL buat L07 (hasilnya cuma skor
       // sensitivitas buat ambang L12, teks L07 pun tidak menampilkannya).
       // Jangan ditunggu: TFLite yang lambat/gagal bikin L07 gantung di
       // skeleton dan onboarding kejeduk (bug alur 1/2 T21). Kalau gagal,
       // L12 otomatis pakai ambang bawaan 0.75.
-      unawaited(_profilDenganKMeans(db, userId));
+      unawaited(_profilDenganKMeans(db, userId!));
     }
     return true;
   }
@@ -120,8 +128,38 @@ class HasilRencanaController extends PageStateController {
 
   Future<AiService> _muatAi() async => _ai ??= await AiService.load();
 
-  /// Tombol "Mulai Catat" -> L08, onboarding ditutup (stack bersih).
-  void mulaiCatat() => Get.offAllNamed<dynamic>(AppRoutes.shell);
+  /// Dua pilihan keluar L07 (T24-2):
+  /// - "Pakai rekomendasi anggaran": hitung saran dari jawaban kuis
+  ///   lewat helper T1 (hitungSaranKuis + pasangRencana di
+  ///   rencana_anggaran.dart, loop insert tidak diduplikasi), kasih
+  ///   toast hasilnya, lalu ke L08.
+  /// - "Atur sendiri nanti": langsung ke L08, t_anggaran tidak disentuh.
+  Future<void> pakaiRekomendasiAnggaran() async {
+    if (userId == null) {
+      Get.offAllNamed<dynamic>(AppRoutes.shell);
+      return;
+    }
+    final db = Get.find<DbHelper>();
+    final kategoriOpsi = <Map<String, Object?>>[
+      ...await db.kategoriDao.bawaan(),
+      ...await db.kategoriDao.milikUser(userId!),
+    ];
+    final saran = await hitungSaranKuis(db, userId!, kategoriOpsi);
+    final periode = PeriodeBulan.dari(DateTime.now());
+    final terisi = await pasangRencana(db, userId!, periode.kunci, saran);
+    Get.snackbar(
+      'Rencana kuis',
+      terisi > 0
+          ? 'Anggaran dari rencana kuis sudah dipasang'
+          : 'Belum ada alokasi dari kuis yang bisa dipasang',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(milliseconds: 2500),
+    );
+    Get.offAllNamed<dynamic>(AppRoutes.shell);
+  }
+
+  /// "Atur sendiri nanti" -> L08, onboarding ditutup (stack bersih).
+  void aturSendiriNanti() => Get.offAllNamed<dynamic>(AppRoutes.shell);
 
   @override
   void onClose() {
