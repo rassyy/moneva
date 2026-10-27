@@ -155,8 +155,16 @@ void main() {
 
     await tester.tap(find.text('Harus Bayar'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    await tester.pump();
+    // Tunggu sampai konten muncul atau 5 detik habis.
+    var muat = true;
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      if (tester.any(find.text('Bram'))) {
+        muat = false;
+        break;
+      }
+    }
+    expect(muat, isFalse, reason: 'Bram tak muncul setelah tap tab');
 
     expect(find.text('Bram'), findsOneWidget);
     expect(find.text('Tika'), findsOneWidget);
