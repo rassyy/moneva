@@ -18,6 +18,15 @@ class KuisController extends PageStateController {
 
   /// Field nama (Q0) - teks biasa, bukan angka.
   final teksCtrl = TextEditingController();
+  final fokusTeks = FocusNode();
+
+  /// State fokus reaktif untuk highlight kartu input saat aktif.
+  final isNominalFokus = false.obs;
+  final isTeksFokus = false.obs;
+
+  /// Arah transisi AnimatedSwitcher: true = maju (slide dari kanan),
+  /// false = mundur (slide dari kiri).
+  bool arahMaju = true;
 
   final pilihan = RxnString();
   final multi = <String>[].obs;
@@ -45,7 +54,17 @@ class KuisController extends PageStateController {
     super.onInit();
     // Nominal diformat titik ribuan live saat ketik; blur tetap jaring
     // pengaman format (DESIGN L4 validasi).
-    fokusNominal.addListener(_formatSaatBlur);
+    fokusNominal.addListener(_onFokusNominal);
+    fokusTeks.addListener(_onFokusTeks);
+  }
+
+  void _onFokusNominal() {
+    isNominalFokus.value = fokusNominal.hasFocus;
+    _formatSaatBlur();
+  }
+
+  void _onFokusTeks() {
+    isTeksFokus.value = fokusTeks.hasFocus;
   }
 
   void _formatSaatBlur() {
@@ -69,6 +88,11 @@ class KuisController extends PageStateController {
     );
     nominalBaru.refresh();
     errorIsi.value = null;
+  }
+
+  /// Quick-fill nominal dari chip preset: langsung isi + format titik ribuan.
+  void pilihPresetNominal(int nilai) {
+    ubahNominal(nilai.toString());
   }
 
   /// Field nama (Q0): beri tanda berubah + bersihkan error simpan.
@@ -320,6 +344,7 @@ class KuisController extends PageStateController {
     var i = list.indexWhere((p) => p.kode == kodeAsal);
     if (i < 0) i = 0;
     if (i + 1 < list.length) {
+      arahMaju = true;
       kode.value = list[i + 1].kode;
       _isiInputDariSimpanan();
       return;
@@ -345,15 +370,19 @@ class KuisController extends PageStateController {
       }
       return;
     }
+    arahMaju = false;
     kode.value = list[i - 1].kode;
     _isiInputDariSimpanan();
   }
 
   @override
   void onClose() {
+    fokusNominal.removeListener(_onFokusNominal);
+    fokusTeks.removeListener(_onFokusTeks);
     nominalCtrl.dispose();
     fokusNominal.dispose();
     teksCtrl.dispose();
+    fokusTeks.dispose();
     super.onClose();
   }
 }
