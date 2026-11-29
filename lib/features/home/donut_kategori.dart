@@ -1,6 +1,8 @@
-// T08 - donut 9 kategori (DESIGN 5.8): diameter 64, ring 12, potongan warna
-// kategori FIXED dari t_kategori.warna, sisanya `border`. Legend di bawah
-// ring (3 baris) - ruang kartu ga cukup buat legend sejajar.
+// Visualisasi pemakaian anggaran ala Bibit (Opsi A):
+// Satu progress bar tunggal yang mulus (tinggi 8, radius pill) dengan warna
+// semantik (primer saat aman, amber saat menipis, merah saat lewat/kritis).
+// Mempertahankan nama kelas & properti [bagian], [dasar], [persenSisa] agar
+// kompatibel penuh dengan kontrak widget & tes L08.
 
 import 'package:flutter/material.dart';
 
@@ -15,100 +17,49 @@ class DonutKategori extends StatelessWidget {
     required this.persenSisa,
   });
 
-  static const double diameter = 64;
-  static const double tebal = 12;
+  static const double tinggiBar = 8;
 
-  /// Semua kategori (9 bawaan), nilai > 0 yang jadi potongan.
+  /// Semua kategori (9 bawaan) - disimpan untuk kontrak data L08.
   final List<BagianKategori> bagian;
 
-  /// Penyebut lingkaran penuh (lihat RingkasBulan.dasarDonut).
+  /// Penyebut dana penuh (lihat RingkasBulan.dasarDonut).
   final double dasar;
 
-  /// Angka tengah: persen sisa.
+  /// Persen sisa dana (0..100).
   final double persenSisa;
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final sisaBulat = persenSisa.round();
+    final rasioTerpakai = ((100 - persenSisa) / 100).clamp(0.0, 1.0);
 
-    return SizedBox(
-      width: diameter,
-      height: diameter,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: const Size.square(diameter),
-            painter: _DonutPainter(bagian: bagian, dasar: dasar),
+    final warnaIsi = sisaBulat <= 15
+        ? AppColors.danger
+        : sisaBulat <= 35
+            ? AppColors.warning
+            : scheme.primary;
+
+    return Container(
+      width: double.infinity,
+      height: tinggiBar,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE2E8F0).withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: rasioTerpakai,
+          child: Container(
+            decoration: BoxDecoration(
+              color: warnaIsi,
+              borderRadius: BorderRadius.circular(999),
+            ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${persenSisa.round()}%',
-                style: teks.bodyMedium?.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'sisa',
-                style: teks.bodySmall?.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _DonutPainter extends CustomPainter {
-  const _DonutPainter({required this.bagian, required this.dasar});
-
-  final List<BagianKategori> bagian;
-  final double dasar;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const tinggi = DonutKategori.tebal;
-    final r = (size.shortestSide - tinggi) / 2;
-    if (r <= 0) return;
-
-    final rect = Rect.fromCircle(
-      center: size.center(Offset.zero),
-      radius: r,
-    );
-    final garis = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = tinggi
-      ..strokeCap = StrokeCap.butt;
-
-    // Latar ring: `border` (bagian yang sisa).
-    garis.color = AppColors.border;
-    canvas.drawArc(rect, -1.5707963267948966, 6.283185307179586, false, garis);
-
-    if (dasar <= 0) return;
-    const penuh = 6.283185307179586;
-    var sudut = -1.5707963267948966;
-    var sisaSapuan = penuh;
-    for (final b in bagian) {
-      if (b.nilai <= 0) continue;
-      // Pengeluaran boleh lebih besar dari pemasukan - ring tetap 1 penuh.
-      final sapuan = (b.nilai / dasar * penuh).clamp(0.0, sisaSapuan);
-      if (sapuan <= 0) break;
-      garis.color = b.warna;
-      canvas.drawArc(rect, sudut, sapuan, false, garis);
-      sudut += sapuan;
-      sisaSapuan -= sapuan;
-      if (sisaSapuan <= 0) break;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DonutPainter old) =>
-      old.dasar != dasar || old.bagian != bagian;
 }

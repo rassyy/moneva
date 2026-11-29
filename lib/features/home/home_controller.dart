@@ -10,10 +10,20 @@ import '../../data/database/db_helper.dart';
 import '../shell/shell_controller.dart';
 import 'ringkas_bulan.dart';
 
+/// Tingkat kesehatan keuangan untuk pill dinamis di Hero Card Beranda.
+enum TingkatProfil { aman, normal, waspada, bahaya }
+
+class StatusProfilBeranda {
+  const StatusProfilBeranda({required this.label, required this.tingkat});
+
+  final String label;
+  final TingkatProfil tingkat;
+}
+
 /// L08 Beranda (DESIGN.md bagian 6 L08). Semua data lokal:
-/// - t_transaksi periode berjalan -> kartu saldo, donut, top-3 (ringkas_bulan)
-/// - t_peringatan belum dibaca    -> strip alert + badge lonceng
-/// - t_hutang_piutang berjalan    -> kartu hutang
+/// - t_dompet + t_transaksi periode berjalan -> kartu saldo, alokasi, top-3
+/// - t_peringatan belum dibaca + t_profil_keuangan -> strip alert, badge, pill status
+/// - t_hutang_piutang berjalan -> kartu hutang
 class HomeController extends PageStateController {
   final sapaan = 'Pagi'.obs;
   final tanggal = ''.obs;
@@ -35,6 +45,9 @@ class HomeController extends PageStateController {
   String namaKategoriPeringatan = 'Anggaran';
   double? sisaAnggaranPeringatan;
 
+  /// Skor sensitivitas dari t_profil_keuangan (null jika belum ada).
+  double? skorSensitivitas;
+
   /// Sisa t_hutang_piutang status 'berjalan' (kartu hutang, 0 tetap tampil).
   /// Di-refresh juga oleh L16 (T15) setiap mutasi, biar kartu di L08 dan
   /// kartu ringkasan L16 tidak pernah beda.
@@ -43,8 +56,55 @@ class HomeController extends PageStateController {
 
   PeriodeBulan periode = PeriodeBulan.dari(sekarang());
 
-  /// Label profil L07 (DESIGN L08 butir 3, label internal bukan label klaster).
-  static const String profil = 'Seimbang';
+  /// Status/profil dinamis untuk Hero Card Beranda: bereaksi langsung ke
+  /// peringatan anggaran (lewat/bahaya/waspada), saldo minus, dan rasio sisa.
+  StatusProfilBeranda get statusProfil {
+    final level = peringatan?['level'] as String?;
+    if (level == 'lewat' || ringkas.sisa < 0) {
+      return const StatusProfilBeranda(
+        label: 'Overbudget',
+        tingkat: TingkatProfil.bahaya,
+      );
+    }
+    if (level == 'bahaya') {
+      return const StatusProfilBeranda(
+        label: 'Hampir Habis',
+        tingkat: TingkatProfil.bahaya,
+      );
+    }
+    if (level == 'waspada') {
+      return const StatusProfilBeranda(
+        label: 'Waspada',
+        tingkat: TingkatProfil.waspada,
+      );
+    }
+    if (ringkas.totalDana > 0 &&
+        ringkas.pengeluaran > 0 &&
+        ringkas.persenSisa < 30) {
+      return const StatusProfilBeranda(
+        label: 'Menipis',
+        tingkat: TingkatProfil.waspada,
+      );
+    }
+    if (ringkas.totalDana > 0 &&
+        ringkas.pengeluaran > 0 &&
+        ringkas.persenSisa >= 75) {
+      return const StatusProfilBeranda(
+        label: 'Profil: Hemat',
+        tingkat: TingkatProfil.aman,
+      );
+    }
+    if (skorSensitivitas != null && skorSensitivitas! <= 0.65) {
+      return const StatusProfilBeranda(
+        label: 'Profil: Ketat',
+        tingkat: TingkatProfil.normal,
+      );
+    }
+    return const StatusProfilBeranda(
+      label: 'Profil: Seimbang',
+      tingkat: TingkatProfil.normal,
+    );
+  }
 
   @override
   void onInit() {
@@ -83,10 +143,22 @@ class HomeController extends PageStateController {
     // jadi tetap benar walau L08 sedang kosong (tidak ada transaksi).
     await badge.muatBadge();
 
+    // Hitung total saldo awal semua dompet user supaya Sisa saldo di Beranda
+    // sinkron dengan saldo awal yang diisi di Kelola Dompet.
+    final dompet = await db.dompetDao.byUser(userId);
+    var totalSaldoAwal = 0.0;
+    for (final d in dompet) {
+      totalSaldoAwal += ((d['saldo_awal'] as num?) ?? 0).toDouble();
+    }
+
+    // Baca profil keuangan K-Means (jika ada) untuk pill status dinamis.
+    final profilDb = await db.profilKeuanganDao.byUser(userId);
+    skorSensitivitas = (profilDb?['skor_sensitivitas'] as num?)?.toDouble();
+
     periode = PeriodeBulan.dari(sekarang());
     final semua = await db.transaksiDao.byUser(userId);
     if (semua.isEmpty) {
-      _kosongkan();
+      _kosongkan(saldoAwal: totalSaldoAwal);
       return false;
     }
 
@@ -99,7 +171,11 @@ class HomeController extends PageStateController {
       periode.mulai,
       periode.sampai,
     );
-    ringkas = RingkasBulan.hitung(transaksi: bulanIni, kategori: kategori);
+    ringkas = RingkasBulan.hitung(
+      transaksi: bulanIni,
+      kategori: kategori,
+      saldoAwal: totalSaldoAwal,
+    );
     terakhir = semua.take(5).toList();
 
     await _muatPeringatan(db, userId, kategori);
@@ -107,8 +183,15 @@ class HomeController extends PageStateController {
     return true;
   }
 
-  void _kosongkan() {
-    ringkas = RingkasBulan.kosong;
+  void _kosongkan({double saldoAwal = 0}) {
+    ringkas = saldoAwal == 0
+        ? RingkasBulan.kosong
+        : RingkasBulan(
+            pemasukan: 0,
+            pengeluaran: 0,
+            saldoAwal: saldoAwal,
+            perKategori: const [],
+          );
     terakhir = const [];
     peringatan = null;
     sisaAnggaranPeringatan = null;
@@ -169,6 +252,12 @@ class HomeController extends PageStateController {
 
   /// Strip alert "Lihat" -> tab Anggaran (DESIGN 2.3).
   void keAnggaran() => Get.find<ShellController>().pindah(2);
+
+  /// Section "Lihat semua" -> tab Riwayat.
+  void keRiwayat() => Get.find<ShellController>().pindah(1);
+
+  /// Aksi cepat Dompet -> L14 Kelola Dompet.
+  void keDompet() => Get.toNamed<dynamic>(AppRoutes.dompet);
 
   /// Lonceng L08 -> L15 Daftar Peringatan (T14).
   void kePeringatan() => Get.toNamed<dynamic>(AppRoutes.peringatan);

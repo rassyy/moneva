@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../core/state/page_state_controller.dart';
 import '../../data/database/db_helper.dart';
+import '../home/home_controller.dart';
 import '../profil/profil_controller.dart';
 import 'dompet_model.dart';
 import 'dompet_sheet.dart';
@@ -75,9 +76,12 @@ class DompetController extends PageStateController {
       jumlahTransaksi: jumlahTransaksi,
     );
 
-    // Kartu ringkasan L13 (jumlah dompet + total saldo awal) ikut sinkron.
+    // Kartu ringkasan L13 (jumlah dompet + total saldo awal) & Beranda L08 ikut sinkron.
     if (Get.isRegistered<ProfilController>()) {
       await Get.find<ProfilController>().muatDompet();
+    }
+    if (Get.isRegistered<HomeController>()) {
+      await Get.find<HomeController>().muat();
     }
 
     return ringkas.baris.isNotEmpty;

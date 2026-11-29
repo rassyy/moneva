@@ -13,9 +13,11 @@ String formatRibuan(num nilai, {String pemisah = '.'}) {
   return '$tanda$buffer';
 }
 
-/// 450000 -> 'Rp 450.000'.
-String formatRupiah(num nilai, {String pemisah = '.'}) =>
-    'Rp ${formatRibuan(nilai, pemisah: pemisah)}';
+/// 450000 -> 'Rp 450.000', -25000 -> '-Rp 25.000'.
+String formatRupiah(num nilai, {String pemisah = '.'}) {
+  final tanda = nilai < 0 ? '-' : '';
+  return '${tanda}Rp ${formatRibuan(nilai.abs(), pemisah: pemisah)}';
+}
 
 /// 'Rp 450.000 / 450.000 / ' -> 450000 (angka saja, 0 kalau tak ada).
 int bacaNominal(String teks) =>

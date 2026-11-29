@@ -100,16 +100,16 @@ class DetailController extends PageStateController {
       if (row.containsKey(k)) k: row[k],
   };
 
-  /// Refresh L10 + L08 + L12 (progres anggaran ikut turun/naik).
-  void _segarkan() {
+  /// Refresh L10 + L12 dulu (supaya t_peringatan terbarui) baru L08.
+  Future<void> _segarkan() async {
     if (Get.isRegistered<RiwayatController>()) {
       Get.find<RiwayatController>().muat();
     }
-    if (Get.isRegistered<HomeController>()) {
-      Get.find<HomeController>().muat();
-    }
     if (Get.isRegistered<AnggaranController>()) {
-      Get.find<AnggaranController>().muat();
+      await Get.find<AnggaranController>().muat();
+    }
+    if (Get.isRegistered<HomeController>()) {
+      await Get.find<HomeController>().muat();
     }
   }
 }

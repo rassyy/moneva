@@ -245,21 +245,23 @@ class _ChipPeriode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
           onPressed: () => controller.geserPeriode(-1),
-          icon: const Icon(Icons.chevron_left, size: 24),
+          icon: const Icon(Icons.chevron_left, size: 22),
           tooltip: 'Bulan sebelumnya',
         ),
+        const SizedBox(width: 4),
         AppChip(
           label: controller.labelPeriode,
           icon: Icons.calendar_today_outlined,
           variant: AppChipVariant.selected,
         ),
+        const SizedBox(width: 4),
         IconButton(
           onPressed: () => controller.geserPeriode(1),
-          icon: const Icon(Icons.chevron_right, size: 24),
+          icon: const Icon(Icons.chevron_right, size: 22),
           tooltip: 'Bulan berikutnya',
         ),
       ],
@@ -309,24 +311,26 @@ class _KartuRingkasan extends StatelessWidget {
                   nilai: formatRupiah(ringkas.total),
                 ),
               ),
+              const SizedBox(width: 10),
               Container(
                 width: 1,
                 height: 32,
-                color: AppColors.border,
+                color: AppColors.border.withValues(alpha: 0.7),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _Kolom(
                   label: 'Terpakai',
                   nilai: formatRupiah(ringkas.terpakai),
                 ),
               ),
+              const SizedBox(width: 10),
               Container(
                 width: 1,
                 height: 32,
-                color: AppColors.border,
+                color: AppColors.border.withValues(alpha: 0.7),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _Kolom(
                   label: 'Sisa',
@@ -370,15 +374,17 @@ class _Kolom extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
           child: Text(
             nilai,
             style: teks.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: 18,
+              fontSize: 15,
               color: warna ?? AppColors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
@@ -408,52 +414,30 @@ class _InfoAmbang extends StatelessWidget {
     final persen = (controller.ambang * 100).floor();
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.15),
+        color: AppColors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.warning_amber_rounded,
-              size: 20,
-              color: AppColors.warning,
-            ),
+          const Icon(
+            Icons.notifications_active_outlined,
+            size: 18,
+            color: AppColors.warning,
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Ambang Batas Peringatan',
-                  style: teks.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  controller.adaProfil
-                      ? 'Ambang dari profilmu $persen%'
-                      : 'Ambang bawaan $persen% (profil belum ada)',
-                  style: teks.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+            child: Text(
+              controller.adaProfil
+                  ? 'Ambang dari profilmu $persen%'
+                  : 'Ambang bawaan $persen% (profil belum ada)',
+              style: teks.bodySmall?.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],

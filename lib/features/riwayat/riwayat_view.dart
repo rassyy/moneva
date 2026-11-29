@@ -173,13 +173,12 @@ class _BarisCari extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
 
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: 46,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppShadows.ambientSm,
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
       ),
       child: Row(
         children: [
@@ -193,7 +192,14 @@ class _BarisCari extends StatelessWidget {
               style: teks.bodyMedium,
               decoration: InputDecoration(
                 isDense: true,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 counterText: '',
                 hintText: 'Cari transaksi...',
                 hintStyle: teks.bodyMedium?.copyWith(
@@ -282,52 +288,100 @@ class _ChipFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Obx(() {
-      Widget jenis(String nilai, String label) => AppChip(
-        label: label,
-        variant: controller.jenisFilter.value == nilai
-            ? AppChipVariant.selected
-            : AppChipVariant.neutral,
-        onTap: () => controller.ubahJenis(nilai),
-      );
+      Widget segmen(String nilai, String label) {
+        final aktif = controller.jenisFilter.value == nilai;
+        return Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => controller.ubahJenis(nilai),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: aktif ? AppColors.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: aktif ? AppShadows.ambientSm : null,
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
+                  color: aktif ? scheme.primary : AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
 
       final idKategori = controller.kategoriFilter.value;
       final idDompet = controller.dompetFilter.value;
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          jenis('semua', 'Semua'),
-          jenis('masuk', 'Masuk'),
-          jenis('keluar', 'Keluar'),
-          AppChip(
-            label: idKategori == null
-                ? 'Semua kategori'
-                : controller.namaKategori(idKategori),
-            variant: idKategori == null
-                ? AppChipVariant.neutral
-                : AppChipVariant.selected,
-            icon: idKategori == null ? Icons.tune : null,
-            onTap: () => controller.pilihKategoriFilter(null),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+            ),
+            child: Row(
+              children: [
+                segmen('semua', 'Semua'),
+                segmen('masuk', 'Masuk'),
+                segmen('keluar', 'Keluar'),
+              ],
+            ),
           ),
-          AppChip(
-            label: 'Hari ini',
-            variant: controller.hariIniFilter.value
-                ? AppChipVariant.selected
-                : AppChipVariant.neutral,
-            icon: Icons.today_outlined,
-            onTap: controller.toggleHariIni,
-          ),
-          AppChip(
-            key: const Key('chip-dompet'),
-            label: idDompet == null
-                ? 'Semua dompet'
-                : controller.namaDompet(idDompet),
-            variant: idDompet == null
-                ? AppChipVariant.neutral
-                : AppChipVariant.selected,
-            icon: idDompet == null ? Icons.account_balance_wallet_outlined : null,
-            onTap: () => _bukaFilterDompet(context),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                AppChip(
+                  label: idKategori == null
+                      ? 'Semua kategori'
+                      : controller.namaKategori(idKategori),
+                  variant: idKategori == null
+                      ? AppChipVariant.neutral
+                      : AppChipVariant.selected,
+                  icon: idKategori == null ? Icons.tune : null,
+                  kecil: true,
+                  onTap: () => controller.pilihKategoriFilter(null),
+                ),
+                AppChip(
+                  label: 'Hari ini',
+                  variant: controller.hariIniFilter.value
+                      ? AppChipVariant.selected
+                      : AppChipVariant.neutral,
+                  icon: Icons.today_outlined,
+                  kecil: true,
+                  onTap: controller.toggleHariIni,
+                ),
+                AppChip(
+                  key: const Key('chip-dompet'),
+                  label: idDompet == null
+                      ? 'Semua dompet'
+                      : controller.namaDompet(idDompet),
+                  variant: idDompet == null
+                      ? AppChipVariant.neutral
+                      : AppChipVariant.selected,
+                  icon: idDompet == null
+                      ? Icons.account_balance_wallet_outlined
+                      : null,
+                  kecil: true,
+                  onTap: () => _bukaFilterDompet(context),
+                ),
+              ],
+            ),
           ),
         ],
       );
@@ -365,14 +419,39 @@ class _DaftarHari extends StatelessWidget {
               pinned: true,
               delegate: _DelegateGrup(label: g.label, total: g.total),
             ),
-            SliverList(
-              delegate: SliverChildBuilderDelegate((ctx, i) {
-                final b = g.baris[i];
-                return BarisTransaksi(
-                  baris: b,
-                  onTap: () => controller.bukaDetail(b['id']! as int),
-                );
-              }, childCount: g.baris.length),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.7),
+                    ),
+                    boxShadow: AppShadows.ambientSm,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < g.baris.length; i++) ...[
+                        BarisTransaksi(
+                          baris: g.baris[i],
+                          grouped: true,
+                          onTap: () =>
+                              controller.bukaDetail(g.baris[i]['id']! as int),
+                        ),
+                        if (i < g.baris.length - 1)
+                          Divider(
+                            height: 1,
+                            indent: AppDimens.dividerIndent + 12,
+                            color: AppColors.border.withValues(alpha: 0.6),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
           // Padding bawah 80 (ketentuan layar utama) biar ga ketutup nav.

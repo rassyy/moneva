@@ -6,6 +6,7 @@ import '../../core/connectivity/connectivity_controller.dart';
 import '../../core/date/sekarang.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/utils/formatter.dart';
 import '../../core/utils/ikon_kategori.dart';
 import '../../core/widgets/app_card.dart';
@@ -17,15 +18,14 @@ import '../../core/widgets/page_header.dart';
 import '../../core/widgets/page_state_view.dart';
 import '../../core/widgets/pastel_icon.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/status_pill.dart';
 import 'donut_kategori.dart';
 import 'home_controller.dart';
 import 'ringkas_bulan.dart';
 
-/// L08 Beranda (DESIGN.md bagian 6 L08) - urutan butir 1..9:
-/// header + badge lonceng, strip offline, kartu saldo, strip alert, widget
-/// top-3 kategori, kartu hutang, dua kartu sejajar (donut + Terakhir),
-/// FAB (di ShellView, tab Beranda) dan bottom nav.
+/// L08 Beranda - layout Bibit-style: hero portfolio card (saldo sinkron dompet
+/// + status profil dinamis + pemasukan/pengeluaran), 4 aksi cepat, strip
+/// peringatan, kartu alokasi bar horizontal full-width, kartu hutang, dan
+/// daftar transaksi terakhir.
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
 
@@ -48,29 +48,32 @@ class HomeView extends GetView<HomeController> {
               : const SizedBox.shrink(),
         ),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppDimens.gutter, 16, AppDimens.gutter, 0),
-            child: PageStateView(
-              controller: controller,
-              loading: (_) => const _SkeletonBeranda(),
-              kosong: (_) => _Daftar(
-                children: [
-                  _KartuSaldo(ringkas: controller.ringkas),
-                  const SizedBox(height: 12),
-                  AppCard(
-                    child: EmptyStateView(
-                      icon: Icons.receipt_long_outlined,
-                      pesan: 'Belum ada transaksi. Mulai catat yang pertama.',
-                      sub: 'Catat pengeluaran pertama biar sisa saldo kelihatan.',
-                      aksiLabel: 'Catat transaksi pertama',
-                      onAksi: controller.tambahTransaksi,
-                    ),
+          child: PageStateView(
+            controller: controller,
+            loading: (_) => const _SkeletonBeranda(),
+            kosong: (_) => _Daftar(
+              children: [
+                _KartuSaldo(
+                  ringkas: controller.ringkas,
+                  status: controller.statusProfil,
+                ),
+                const SizedBox(height: AppDimens.gapBlock),
+                AppCard(
+                  child: EmptyStateView(
+                    icon: Icons.receipt_long_outlined,
+                    pesan: 'Belum ada transaksi. Mulai catat yang pertama.',
+                    sub: 'Catat pengeluaran pertama biar sisa saldo kelihatan.',
+                    aksiLabel: 'Catat transaksi pertama',
+                    onAksi: controller.tambahTransaksi,
                   ),
-                ],
-              ),
-              error: (_) => ErrorStateView(onRetry: controller.muat),
-              siap: (_) => _Isi(controller: controller),
+                ),
+              ],
             ),
+            error: (_) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppDimens.gutter),
+              child: ErrorStateView(onRetry: controller.muat),
+            ),
+            siap: (_) => _Isi(controller: controller),
           ),
         ),
       ],
@@ -78,8 +81,8 @@ class HomeView extends GetView<HomeController> {
   }
 }
 
-/// Daftar isi Beranda - padding bawah 80 (ketentuan umum layar utama) biar
-/// konten ga ketutup bottom nav + FAB.
+/// Daftar isi Beranda - padding di dalam SingleChildScrollView agar kartu
+/// scroll mulus sampai batas header dan konten bawah bebas dari FAB.
 class _Daftar extends StatelessWidget {
   const _Daftar({required this.children});
 
@@ -87,44 +90,48 @@ class _Daftar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 0, 0, 80),
-      children: children,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.gutter,
+        14,
+        AppDimens.gutter,
+        96,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
     );
   }
 }
 
-/// State loading: skeleton kartu saldo + strip + widget + dua kartu (5.14).
 class _SkeletonBeranda extends StatelessWidget {
   const _SkeletonBeranda();
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.gutter,
+        14,
+        AppDimens.gutter,
+        24,
+      ),
       children: const [
-        SkeletonKartu(tinggi: 96),
-        SizedBox(height: 12),
-        SkeletonKartu(tinggi: 48),
-        SizedBox(height: 12),
-        SkeletonKartu(tinggi: 116),
-        SizedBox(height: 12),
-        SkeletonKartu(tinggi: 48),
-        SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: SkeletonKartu(tinggi: 116)),
-            SizedBox(width: 12),
-            Expanded(child: SkeletonKartu(tinggi: 116)),
-          ],
-        ),
+        SkeletonKartu(tinggi: 152),
+        SizedBox(height: 14),
+        SkeletonKartu(tinggi: 72),
+        SizedBox(height: 14),
+        SkeletonKartu(tinggi: 136),
+        SizedBox(height: 14),
+        SkeletonKartu(tinggi: 58),
+        SizedBox(height: 14),
+        SkeletonKartu(tinggi: 168),
       ],
     );
   }
 }
 
-/// Header L08 butir 1: lonceng 24 + badge jumlah belum dibaca (DESIGN 5.11).
-/// Sumber badge satu dengan L13 dan L15 ([BadgeBellController]).
 class _Lonceng extends StatelessWidget {
   const _Lonceng({required this.controller});
 
@@ -136,68 +143,121 @@ class _Lonceng extends StatelessWidget {
   }
 }
 
-/// Butir 3: kartu saldo (tinggi 96, card-tonal dengan gradien halus).
+/// Hero Portfolio Card ala Bibit: gradien primer kaya, saldo besar putih
+/// dengan format minus yang rapi (-Rp 210.000), pill status/profil dinamis,
+/// dan ringkasan Dana/Pemasukan vs Pengeluaran.
 class _KartuSaldo extends StatelessWidget {
-  const _KartuSaldo({required this.ringkas});
+  const _KartuSaldo({required this.ringkas, required this.status});
 
   final RingkasBulan ringkas;
+  final StatusProfilBeranda status;
 
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final primaryDark =
+        Color.lerp(scheme.primary, const Color(0xFF0B1220), 0.24) ??
+            scheme.primary;
+    final negatif = ringkas.sisa < 0;
 
-    return AppCard(
-      tonal: true,
-      gradient: LinearGradient(
-        colors: [
-          scheme.primaryContainer,
-          scheme.primaryContainer.withValues(alpha: 0.65),
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [scheme.primary, primaryDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: 0.22),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
         ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            children: [
+              Text(
+                'Sisa saldo',
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.8),
+                ),
+              ),
+              const Spacer(),
+              _PillStatusHero(status: status),
+            ],
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  'Sisa saldo',
-                  style: teks.bodySmall?.copyWith(
-                    fontSize: 12,
+                  negatif ? '-Rp ' : 'Rp ',
+                  style: teks.titleMedium?.copyWith(
+                    fontSize: 17,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: negatif
+                        ? const Color(0xFFFCA5A5)
+                        : Colors.white.withValues(alpha: 0.78),
                   ),
                 ),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    formatRibuan(ringkas.sisa),
-                    maxLines: 1,
-                    style: teks.displaySmall?.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
-                  'dari ${formatRupiah(ringkas.pemasukan)}',
-                  style: teks.bodySmall?.copyWith(fontSize: 12),
+                  formatRibuan(ringkas.sisa.abs()),
+                  maxLines: 1,
+                  style: teks.displaySmall?.copyWith(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    color: Colors.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          StatusPill(
-            label: 'Profil: ${HomeController.profil}',
-            icon: Icons.check_circle_outline_rounded,
+          const SizedBox(height: 14),
+          Container(
+            height: 1,
+            color: Colors.white.withValues(alpha: 0.15),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _RingkasArus(
+                  ikon: Icons.south_west_rounded,
+                  label: ringkas.saldoAwal > 0 ? 'Total dana' : 'Pemasukan',
+                  nilai: 'dari ${formatRupiah(ringkas.totalDana)}',
+                  warnaIkon: const Color(0xFF86EFAC),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 28,
+                color: Colors.white.withValues(alpha: 0.16),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _RingkasArus(
+                  ikon: Icons.north_east_rounded,
+                  label: 'Pengeluaran',
+                  nilai: formatRupiah(ringkas.pengeluaran),
+                  warnaIkon: const Color(0xFFFCA5A5),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -205,7 +265,237 @@ class _KartuSaldo extends StatelessWidget {
   }
 }
 
-/// Butir 4: strip alert (5.10) - cuma 1 strip, kategori paling mendesak.
+/// Pill status/profil dinamis pada Hero Card yang warnanya berubah sesuai
+/// kondisi keuangan & peringatan anggaran user.
+class _PillStatusHero extends StatelessWidget {
+  const _PillStatusHero({required this.status});
+
+  final StatusProfilBeranda status;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+
+    final (bg, border, iconColor, ikon) = switch (status.tingkat) {
+      TingkatProfil.bahaya => (
+          AppColors.danger.withValues(alpha: 0.28),
+          const Color(0xFFFCA5A5).withValues(alpha: 0.65),
+          const Color(0xFFFECACA),
+          Icons.warning_amber_rounded,
+        ),
+      TingkatProfil.waspada => (
+          AppColors.warning.withValues(alpha: 0.26),
+          const Color(0xFFFDE68A).withValues(alpha: 0.55),
+          const Color(0xFFFEF08A),
+          Icons.info_outline_rounded,
+        ),
+      TingkatProfil.aman => (
+          AppColors.success.withValues(alpha: 0.24),
+          const Color(0xFF86EFAC).withValues(alpha: 0.5),
+          const Color(0xFFBBF7D0),
+          Icons.verified_outlined,
+        ),
+      TingkatProfil.normal => (
+          Colors.white.withValues(alpha: 0.16),
+          Colors.white.withValues(alpha: 0.2),
+          Colors.white.withValues(alpha: 0.92),
+          Icons.verified_outlined,
+        ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ikon, size: 13, color: iconColor),
+          const SizedBox(width: 5),
+          Text(
+            status.label,
+            style: teks.labelSmall?.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RingkasArus extends StatelessWidget {
+  const _RingkasArus({
+    required this.ikon,
+    required this.label,
+    required this.nilai,
+    required this.warnaIkon,
+  });
+
+  final IconData ikon;
+  final String label;
+  final String nilai;
+  final Color warnaIkon;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(ikon, size: 15, color: warnaIkon),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: Colors.white.withValues(alpha: 0.72),
+                ),
+              ),
+              const SizedBox(height: 1),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  nilai,
+                  maxLines: 1,
+                  style: teks.bodyMedium?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Baris 4 aksi cepat ala Bibit: Catat, Dompet, Anggaran, Hutang.
+class _AksiCepat extends StatelessWidget {
+  const _AksiCepat({required this.controller});
+
+  final HomeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+      child: Row(
+        children: [
+          _TombolAksi(
+            ikon: Icons.add_rounded,
+            label: 'Catat',
+            warna: scheme.primary,
+            onTap: controller.tambahTransaksi,
+          ),
+          _TombolAksi(
+            ikon: Icons.account_balance_wallet_outlined,
+            label: 'Dompet',
+            warna: const Color(0xFF0EA5E9),
+            onTap: controller.keDompet,
+          ),
+          _TombolAksi(
+            ikon: Icons.pie_chart_outline_rounded,
+            label: 'Anggaran',
+            warna: const Color(0xFF8B5CF6),
+            onTap: controller.keAnggaran,
+          ),
+          _TombolAksi(
+            ikon: Icons.swap_horiz_rounded,
+            label: 'Hutang',
+            warna: const Color(0xFFF59E0B),
+            onTap: controller.keHutang,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TombolAksi extends StatelessWidget {
+  const _TombolAksi({
+    required this.ikon,
+    required this.label,
+    required this.warna,
+    required this.onTap,
+  });
+
+  final IconData ikon;
+  final String label;
+  final Color warna;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: warna.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(ikon, size: 19, color: warna),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Strip alert (5.10) - cuma 1 strip, kategori paling mendesak.
 class _StripPeringatan extends StatelessWidget {
   const _StripPeringatan({required this.controller});
 
@@ -225,16 +515,9 @@ class _StripPeringatan extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.only(left: 14, right: 4),
       decoration: BoxDecoration(
-        color: warna.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: warna.withValues(alpha: bahaya ? 0.6 : 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: warna.withValues(alpha: 0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: warna.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: warna.withValues(alpha: bahaya ? 0.5 : 0.28)),
       ),
       child: Row(
         children: [
@@ -247,7 +530,9 @@ class _StripPeringatan extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              bahaya ? Icons.error_outline_rounded : Icons.warning_amber_rounded,
+              bahaya
+                  ? Icons.error_outline_rounded
+                  : Icons.warning_amber_rounded,
               size: 16,
               color: warna,
             ),
@@ -284,8 +569,6 @@ class _StripPeringatan extends StatelessWidget {
     );
   }
 
-  /// Teks strip: "{kategori} udah {persen}% nih, sisa {nilai}" (DESIGN 5.10
-  /// + key alert_75/alert_90/alert_100 di DESIGN 8.2).
   String _pesan() {
     final peringatan = controller.peringatan!;
     final nama = controller.namaKategoriPeringatan;
@@ -295,87 +578,233 @@ class _StripPeringatan extends StatelessWidget {
 
     return switch (peringatan['level'] as String?) {
       'lewat' => '$nama udah lewat budget!',
-      'bahaya' => sisa == null ? '$nama mau habis' : '$nama mau habis, sisa ${formatRupiah(sisa)}',
+      'bahaya' => sisa == null
+          ? '$nama mau habis'
+          : '$nama mau habis, sisa ${formatRupiah(sisa)}',
       _ => '$nama udah $persen% nih$sisaTeks',
     };
   }
 }
 
-/// Butir 5: widget "Paling banyak menghabiskan" - 3 bar (5.7).
-class _WidgetTopKategori extends StatelessWidget {
-  const _WidgetTopKategori({required this.ringkas});
+/// Kartu Sisa Anggaran ala Bibit Portofolio (Opsi A):
+/// 1 bar progres tunggal yang mulus + info % terpakai/total dana, dipisah
+/// hairline divider ke daftar top-3 kategori ber-ikon pastel (tanpa sliver).
+class _KartuAnalisis extends StatelessWidget {
+  const _KartuAnalisis({required this.ringkas, required this.onTapAnggaran});
 
   final RingkasBulan ringkas;
+  final VoidCallback onTapAnggaran;
 
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final top3 = ringkas.top3;
-    final terbesar = top3.isEmpty ? 0.0 : top3.first.nilai;
+    final persenSisaBulat = ringkas.persenSisa.round();
+    final persenTerpakai = (100 - persenSisaBulat).clamp(0, 100);
+    final warnaSisa = persenSisaBulat <= 15
+        ? AppColors.danger
+        : persenSisaBulat <= 35
+            ? AppColors.warning
+            : scheme.primary;
 
     return AppCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Paling banyak menghabiskan', style: teks.titleMedium),
-          const SizedBox(height: 8),
+          InkWell(
+            onTap: onTapAnggaran,
+            borderRadius: BorderRadius.circular(8),
+            child: Row(
+              children: [
+                Text(
+                  'Sisa anggaran',
+                  style: teks.titleMedium?.copyWith(fontSize: 15),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: warnaSisa.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '$persenSisaBulat% sisa',
+                    style: teks.labelSmall?.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0,
+                      color: warnaSisa,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          DonutKategori(
+            bagian: ringkas.perKategori,
+            dasar: ringkas.dasarDonut,
+            persenSisa: ringkas.persenSisa,
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              Text(
+                '$persenTerpakai% terpakai',
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${formatRupiah(ringkas.pengeluaran)} / ${formatRupiah(ringkas.totalDana)}',
+                style: teks.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Divider(
+              height: 1,
+              color: AppColors.border.withValues(alpha: 0.6),
+            ),
+          ),
+          Text(
+            'Paling banyak menghabiskan',
+            style: teks.labelSmall?.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
           if (top3.isEmpty)
             Text(
               'Belum ada pengeluaran bulan ini.',
               style: teks.bodySmall?.copyWith(fontSize: 12),
             )
           else
-            for (var i = 0; i < top3.length; i++) ...[
-              _BarisLabel(
-                nama: top3[i].nama,
-                persen: top3[i].porsi(ringkas.pengeluaran),
-                tebal: i == 0,
-              ),
-              const SizedBox(height: 4),
-              _BarIsi(
-                rasio: terbesar <= 0 ? 0 : top3[i].nilai / terbesar,
-                warna: top3[i].warna,
-              ),
-              if (i < top3.length - 1) const SizedBox(height: 8),
-            ],
+            Column(
+              children: [
+                for (var i = 0; i < top3.length; i++) ...[
+                  _BarisKategoriAlokasi(
+                    nama: top3[i].nama,
+                    iconKey: top3[i].iconKey,
+                    nilai: top3[i].nilai,
+                    persen: top3[i].porsi(ringkas.pengeluaran),
+                    warna: top3[i].warna,
+                    tebal: i == 0,
+                  ),
+                  if (i < top3.length - 1) const SizedBox(height: 10),
+                ],
+              ],
+            ),
         ],
       ),
     );
   }
 }
 
-class _BarisLabel extends StatelessWidget {
-  const _BarisLabel({
+class _BarisKategoriAlokasi extends StatelessWidget {
+  const _BarisKategoriAlokasi({
     required this.nama,
+    required this.iconKey,
+    required this.nilai,
     required this.persen,
+    required this.warna,
     required this.tebal,
   });
 
   final String nama;
+  final String iconKey;
+  final double nilai;
   final double persen;
+  final Color warna;
   final bool tebal;
 
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
+    final labelPersen = (nilai > 0 && persen < 0.5)
+        ? '<1%'
+        : '${persen.round()}%';
 
     return Row(
       children: [
+        Container(
+          width: 30,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: warna.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(
+            ikonDariKey(iconKey),
+            size: 15,
+            color: warna,
+          ),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: Text(
             nama,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: teks.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: teks.bodySmall?.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
         const SizedBox(width: 8),
         Text(
-          '${persen.round()}%',
+          formatRupiah(nilai),
           style: teks.bodySmall?.copyWith(
             fontSize: 12,
-            fontWeight: tebal ? FontWeight.w700 : FontWeight.w400,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(width: 6),
+        Container(
+          constraints: const BoxConstraints(minWidth: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            labelPersen,
+            style: teks.bodySmall?.copyWith(
+              fontSize: 11,
+              fontWeight: tebal ? FontWeight.w700 : FontWeight.w600,
+              color: AppColors.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],
@@ -383,37 +812,7 @@ class _BarisLabel extends StatelessWidget {
   }
 }
 
-/// Bar 5.7: tinggi 8, radius 4, latar abu-abu lembut, isi warna kategori.
-class _BarIsi extends StatelessWidget {
-  const _BarIsi({required this.rasio, required this.warna});
-
-  final double rasio;
-  final Color warna;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 8,
-      clipBehavior: Clip.antiAlias,
-      decoration: const BoxDecoration(
-        color: Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.all(Radius.circular(4)),
-      ),
-      child: FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: rasio.clamp(0.0, 1.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: warna,
-            borderRadius: const BorderRadius.all(Radius.circular(4)),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Butir 6: kartu hutang (tinggi 48) - nilai 0 tetap tampil, tap -> L16.
+/// Kartu hutang - nilai 0 tetap tampil, tap -> L16.
 class _KartuHutang extends StatelessWidget {
   const _KartuHutang({required this.controller});
 
@@ -425,12 +824,12 @@ class _KartuHutang extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       onTap: controller.keHutang,
       child: Row(
         children: [
           PastelIcon(
-            icon: Icons.account_balance_wallet_outlined,
+            icon: Icons.swap_horiz_rounded,
             color: scheme.primary,
           ),
           const SizedBox(width: 12),
@@ -444,16 +843,20 @@ class _KartuHutang extends StatelessWidget {
           ),
           Container(
             width: 1,
-            height: 24,
+            height: 26,
             color: AppColors.border.withValues(alpha: 0.7),
           ),
-          const SizedBox(width: 10),
-          _NilaiHutang(
-            label: 'Harus bayar',
-            nilai: formatRupiah(controller.harusBayar),
-            teks: teks,
-            rataKanan: true,
-            warnaNilai: controller.harusBayar > 0 ? AppColors.danger : AppColors.textPrimary,
+          const SizedBox(width: 12),
+          Expanded(
+            child: _NilaiHutang(
+              label: 'Harus bayar',
+              nilai: formatRupiah(controller.harusBayar),
+              teks: teks,
+              rataKanan: true,
+              warnaNilai: controller.harusBayar > 0
+                  ? AppColors.danger
+                  : AppColors.textPrimary,
+            ),
           ),
           const SizedBox(width: 4),
           const Icon(
@@ -491,13 +894,18 @@ class _NilaiHutang extends StatelessWidget {
       children: [
         Text(
           label,
-          style: teks.bodySmall?.copyWith(fontSize: 11, color: AppColors.textSecondary),
+          style: teks.bodySmall?.copyWith(
+            fontSize: 11,
+            color: AppColors.textSecondary,
+          ),
         ),
+        const SizedBox(height: 1),
         Text(
           nilai,
           style: teks.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: warnaNilai ?? AppColors.textPrimary,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -505,110 +913,8 @@ class _NilaiHutang extends StatelessWidget {
   }
 }
 
-/// Butir 7: dua kartu sejajar - kiri donut + legend 3 baris, kanan Terakhir.
-class _DuaKartu extends StatelessWidget {
-  const _DuaKartu({required this.controller});
-
-  final HomeController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final ringkas = controller.ringkas;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: _KartuDonut(ringkas: ringkas)),
-        const SizedBox(width: 12),
-        Expanded(child: _KartuTerakhir(controller: controller)),
-      ],
-    );
-  }
-}
-
-class _KartuDonut extends StatelessWidget {
-  const _KartuDonut({required this.ringkas});
-
-  final RingkasBulan ringkas;
-
-  @override
-  Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
-    final top3 = ringkas.top3;
-
-    return AppCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Sisa anggaran',
-            style: teks.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: DonutKategori(
-              bagian: ringkas.perKategori,
-              dasar: ringkas.dasarDonut,
-              persenSisa: ringkas.persenSisa,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (top3.isEmpty)
-            Text(
-              'Belum ada pengeluaran',
-              style: teks.bodySmall?.copyWith(fontSize: 12),
-            )
-          else
-            for (var i = 0; i < top3.length; i++)
-              SizedBox(
-                height: 16,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: top3[i].warna,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        top3[i].nama,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: teks.bodySmall?.copyWith(
-                          fontSize: 12,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${top3[i].porsi(ringkas.pengeluaran).round()}%',
-                      style: teks.bodySmall?.copyWith(
-                        fontSize: 12,
-                        color: AppColors.textPrimary,
-                        fontWeight: i == 0
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-        ],
-      ),
-    );
-  }
-}
-
+/// Section Transaksi Terakhir ala Bibit: judul section di luar kartu + tombol
+/// "Lihat semua", isi transaksi di dalam 1 kartu putih dengan divider halus.
 class _KartuTerakhir extends StatelessWidget {
   const _KartuTerakhir({required this.controller});
 
@@ -617,42 +923,91 @@ class _KartuTerakhir extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final transaksi = controller.terakhir.take(3).toList();
 
-    return AppCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Terakhir',
-            style: teks.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (transaksi.isEmpty)
-            Text(
-              'Belum ada transaksi bulan ini',
-              style: teks.bodySmall?.copyWith(fontSize: 12),
-            )
-          else
-            for (var i = 0; i < transaksi.length; i++) ...[
-              _BarisTerakhir(
-                transaksi: transaksi[i],
-                ringkas: controller.ringkas,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, right: 2, bottom: 8),
+          child: Row(
+            children: [
+              Text(
+                'Terakhir',
+                style: teks.titleMedium?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              if (i < transaksi.length - 1) const SizedBox(height: 8),
+              const Spacer(),
+              InkWell(
+                onTap: controller.keRiwayat,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Lihat semua',
+                        style: teks.bodySmall?.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: scheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
-        ],
-      ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+            boxShadow: AppShadows.ambientSm,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: transaksi.isEmpty
+              ? Text(
+                  'Belum ada transaksi bulan ini',
+                  style: teks.bodySmall?.copyWith(fontSize: 13),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < transaksi.length; i++) ...[
+                      _BarisTerakhir(
+                        transaksi: transaksi[i],
+                        ringkas: controller.ringkas,
+                      ),
+                      if (i < transaksi.length - 1)
+                        Divider(
+                          height: 20,
+                          indent: 48,
+                          color: AppColors.border.withValues(alpha: 0.55),
+                        ),
+                    ],
+                  ],
+                ),
+        ),
+      ],
     );
   }
 }
 
-/// Baris ringkas (ikon 18 + nama 9 + hari 7 | nominal 9/700 tanpa Rp).
 class _BarisTerakhir extends StatelessWidget {
   const _BarisTerakhir({required this.transaksi, required this.ringkas});
 
@@ -672,7 +1027,6 @@ class _BarisTerakhir extends StatelessWidget {
         break;
       }
     }
-    // Masuk: latar success (DESIGN 3.3), keluar: warna kategori.
     final warna = masuk
         ? AppColors.success
         : (kategori?.warna ?? AppColors.lainnya);
@@ -680,22 +1034,22 @@ class _BarisTerakhir extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 20,
-          height: 20,
+          width: 36,
+          height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: warna.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(6),
+            color: warna.withValues(alpha: 0.13),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
             masuk
                 ? Icons.payments_outlined
                 : ikonDariKey(kategori?.iconKey ?? ''),
-            size: 12,
+            size: 18,
             color: warna,
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,27 +1060,29 @@ class _BarisTerakhir extends StatelessWidget {
                     : transaksi['deskripsi']! as String,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: teks.bodySmall?.copyWith(
-                  fontSize: 10,
+                style: teks.bodyMedium?.copyWith(
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
+              const SizedBox(height: 2),
               Text(
                 labelHari(transaksi['tanggal'] as String? ?? ''),
                 maxLines: 1,
-                style: teks.bodySmall?.copyWith(fontSize: 8),
+                style: teks.bodySmall?.copyWith(fontSize: 11),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 12),
         Text(
           masuk ? '+${formatRibuan(nominal)}' : '-${formatRibuan(nominal)}',
-          style: teks.bodySmall?.copyWith(
-            fontSize: 10,
+          style: teks.bodyMedium?.copyWith(
+            fontSize: 13,
             fontWeight: FontWeight.w700,
             color: masuk ? AppColors.success : AppColors.textPrimary,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -758,17 +1114,22 @@ class _Isi extends StatelessWidget {
 
     return _Daftar(
       children: [
-        _KartuSaldo(ringkas: ringkas),
+        _KartuSaldo(ringkas: ringkas, status: controller.statusProfil),
+        const SizedBox(height: 12),
+        _AksiCepat(controller: controller),
         if (peringatan != null) ...[
-          const SizedBox(height: AppDimens.gapBlock),
+          const SizedBox(height: 12),
           _StripPeringatan(controller: controller),
         ],
-        const SizedBox(height: AppDimens.gapSection),
-        _WidgetTopKategori(ringkas: ringkas),
-        const SizedBox(height: AppDimens.gapSection),
+        const SizedBox(height: 14),
+        _KartuAnalisis(
+          ringkas: ringkas,
+          onTapAnggaran: controller.keAnggaran,
+        ),
+        const SizedBox(height: 12),
         _KartuHutang(controller: controller),
-        const SizedBox(height: AppDimens.gapSection),
-        _DuaKartu(controller: controller),
+        const SizedBox(height: 18),
+        _KartuTerakhir(controller: controller),
       ],
     );
   }

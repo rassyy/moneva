@@ -35,8 +35,8 @@ class AppCard extends StatelessWidget {
       gradient: gradient,
       borderRadius: radius,
       border: tonal
-          ? Border.all(color: scheme.primary.withValues(alpha: 0.12))
-          : Border.all(color: AppColors.border),
+          ? Border.all(color: scheme.primary.withValues(alpha: 0.14))
+          : Border.all(color: AppColors.border.withValues(alpha: 0.7)),
       boxShadow: boxShadow ??
           (tonal
               ? AppShadows.tonal(scheme.primary)
@@ -46,10 +46,13 @@ class AppCard extends StatelessWidget {
     Widget isi = Padding(padding: padding, child: child);
 
     if (onTap != null) {
-      isi = InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: isi,
+      isi = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: isi,
+        ),
       );
     }
 

@@ -340,12 +340,10 @@ class TambahTransaksiController extends PageStateController {
   }
 
   /// Balik ke layar asal (L08/L10/L11) + refresh lewat Obx/GetX.
-  /// Anggaran ikut di-refresh: pemakaian kategori L12 dihitung ulang dari
-  /// t_transaksi, jadi transaksi baru langsung mengubah progresnya.
-  void _segarkanLayar() {
-    if (Get.isRegistered<HomeController>()) {
-      Get.find<HomeController>().muat();
-    }
+  /// Anggaran dijalankan lebih dulu (await) supaya t_peringatan terbarui
+  /// sebelum HomeController membaca strip peringatan, badge lonceng, dan
+  /// status profil dinamis di Beranda.
+  Future<void> _segarkanLayar() async {
     if (Get.isRegistered<RiwayatController>()) {
       Get.find<RiwayatController>().muat();
     }
@@ -353,7 +351,10 @@ class TambahTransaksiController extends PageStateController {
       Get.find<DetailController>().muat();
     }
     if (Get.isRegistered<AnggaranController>()) {
-      Get.find<AnggaranController>().muat();
+      await Get.find<AnggaranController>().muat();
+    }
+    if (Get.isRegistered<HomeController>()) {
+      await Get.find<HomeController>().muat();
     }
   }
 

@@ -4,22 +4,22 @@ import 'package:flutter/material.dart';
 class AppShadows {
   const AppShadows._();
 
-  /// Ambient shadow halus untuk kartu kecil / header
+  /// Ambient shadow halus untuk kartu kecil / header (Bibit-style subtle)
   static const List<BoxShadow> ambientSm = [
     BoxShadow(
-      color: Color(0x0A0F172A),
+      color: Color(0x060F172A),
       blurRadius: 8,
       offset: Offset(0, 2),
       spreadRadius: 0,
     ),
   ];
 
-  /// Ambient shadow global untuk AppCard (spesifikasi Stitch & Temuan Global)
+  /// Ambient shadow global untuk AppCard — ultra-halus supaya bersih & tidak berat
   static const List<BoxShadow> ambientMd = [
     BoxShadow(
-      color: Color(0x14000000),
-      blurRadius: 16,
-      offset: Offset(0, 4),
+      color: Color(0x0A0F172A),
+      blurRadius: 14,
+      offset: Offset(0, 3),
       spreadRadius: 0,
     ),
   ];

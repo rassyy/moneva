@@ -58,18 +58,35 @@ class MonevaBottomNav extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          i == index ? _ikonAktif[i] : _ikon[i],
-                          size: 24,
-                          color: i == index
-                              ? scheme.primary
-                              : AppColors.textSecondary,
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: i == index
+                                ? scheme.primary.withValues(alpha: 0.1)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Icon(
+                            i == index ? _ikonAktif[i] : _ikon[i],
+                            size: 22,
+                            color: i == index
+                                ? scheme.primary
+                                : AppColors.textSecondary,
+                          ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 3),
                         Text(
                           label[i],
                           style: textTheme.labelSmall?.copyWith(
-                            fontSize: 10,
+                            fontSize: 11,
+                            fontWeight: i == index
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            letterSpacing: 0,
                             color: i == index
                                 ? scheme.primary
                                 : AppColors.textSecondary,

@@ -108,8 +108,6 @@ class _Isi extends StatelessWidget {
       children: [
         _KartuHeader(controller: controller),
         const SizedBox(height: 12),
-        _KartuStatus(controller: controller),
-        const SizedBox(height: 12),
         _KartuDompet(controller: controller),
         const SizedBox(height: 20),
         Text('Pengaturan', style: headerLabelStyle),
@@ -253,8 +251,8 @@ class _Isi extends StatelessWidget {
   }
 }
 
-/// Butir 1: kartu header tinggi 96 - avatar bulat 56 (inisial, latar
-/// `primary-container`) + nama 16/700 + email 12 `text-secondary`.
+/// Butir 1 + 2: kartu header profil terpadu - avatar inisial + nama/email +
+/// baris status (chip Mahasiswa/Umum + aksi "Ganti status") di bawah divider.
 class _KartuHeader extends StatelessWidget {
   const _KartuHeader({required this.controller});
 
@@ -266,99 +264,104 @@ class _KartuHeader extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
 
     return AppCard(
-      child: Row(
+      padding: const EdgeInsets.all(16),
+      child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-              border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
-            ),
-            child: Obx(
-              () => Text(
-                controller.inisial.value,
-                style: teks.titleLarge?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w800,
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.2),
+                  ),
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Obx(
-              () => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    controller.nama.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: teks.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                child: Obx(
+                  () => Text(
+                    controller.inisial.value,
+                    style: teks.titleLarge?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    controller.email.value ?? 'Data tersimpan lokal di HP',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: teks.bodySmall?.copyWith(fontSize: 12),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Obx(
+                  () => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        controller.nama.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: teks.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        controller.email.value ?? 'Data tersimpan lokal di HP',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: teks.bodySmall?.copyWith(fontSize: 12),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(
+              height: 1,
+              color: AppColors.border.withValues(alpha: 0.6),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Butir 2: kartu status - chip Mahasiswa/Umum + "Ganti status" `primary`.
-class _KartuStatus extends StatelessWidget {
-  const _KartuStatus({required this.controller});
-
-  final ProfilController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final teks = Theme.of(context).textTheme;
-
-    return AppCard(
-      child: Row(
-        children: [
-          Obx(
-            () => AppChip(
-              label: controller.labelStatus,
-              icon: controller.statusUser.value == 'mahasiswa'
-                  ? Icons.school_outlined
-                  : Icons.work_outline,
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: () async {
-              final ya = await konfirmasiDialog(
-                context,
-                judul: 'Ganti status?',
-                isi: 'Kuis diulang dari awal supaya soalnya sama dengan status barumu.',
-                labelAksi: 'Ganti Status',
-              );
-              if (ya) await controller.gantiStatusDanUlangKuis();
-            },
-            child: Text(
-              'Ganti status',
-              style: teks.bodySmall?.copyWith(
-                fontSize: 12,
-                color: scheme.primary,
-                fontWeight: FontWeight.w600,
+          Row(
+            children: [
+              Obx(
+                () => AppChip(
+                  label: controller.labelStatus,
+                  icon: controller.statusUser.value == 'mahasiswa'
+                      ? Icons.school_outlined
+                      : Icons.work_outline,
+                  kecil: true,
+                ),
               ),
-            ),
+              const Spacer(),
+              GestureDetector(
+                onTap: () async {
+                  final ya = await konfirmasiDialog(
+                    context,
+                    judul: 'Ganti status?',
+                    isi: 'Kuis diulang dari awal supaya soalnya sama dengan status barumu.',
+                    labelAksi: 'Ganti Status',
+                  );
+                  if (ya) await controller.gantiStatusDanUlangKuis();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    'Ganti status',
+                    style: teks.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -377,6 +380,7 @@ class _KartuDompet extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
 
     return AppCard(
+      onTap: controller.keDompet,
       child: Row(
         children: [
           Container(

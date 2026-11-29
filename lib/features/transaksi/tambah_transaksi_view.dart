@@ -456,10 +456,18 @@ class _FieldNominalState extends State<_FieldNominal> {
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Plus Jakarta Sans',
                       color: AppColors.textPrimary,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                     decoration: const InputDecoration(
                       isDense: true,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
                       counterText: '',
                       hintText: '0',
                       hintStyle: TextStyle(

@@ -30,7 +30,7 @@ import 'anggaran_sheet.dart';
 /// notifikasi, satu notifikasi dikirim (T18).
 class AnggaranController extends PageStateController {
   /// Periode aktif 'YYYY-MM' (default bulan berjalan).
-  PeriodeBulan periode = PeriodeBulan.dari(DateTime.now());
+  PeriodeBulan periode = PeriodeBulan.dari(sekarang());
 
   /// Label chip periode, contoh "Oktober 2026".
   String labelPeriode = '';

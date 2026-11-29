@@ -27,17 +27,19 @@ class ShellView extends GetView<ShellController> {
           ],
         ),
       ),
-      // FAB L08 butir 8 (56, kanan 16) - cuma di tab Beranda.
+      // FAB L08 (squircle ringkas ala Bibit) - cuma di tab Beranda.
       floatingActionButton: Obx(() {
         if (controller.tab.value != 0) return const SizedBox.shrink();
-        return FloatingActionButton(
+        return FloatingActionButton.small(
           onPressed: controller.tambahTransaksi,
           backgroundColor: warna.primary,
           foregroundColor: warna.onPrimary,
-          elevation: 5,
-          shape: const CircleBorder(),
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           tooltip: 'Tambah Transaksi',
-          child: const Icon(Icons.add, size: 28),
+          child: const Icon(Icons.add_rounded, size: 22),
         );
       }),
       bottomNavigationBar: Obx(

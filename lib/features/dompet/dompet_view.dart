@@ -380,35 +380,35 @@ class _BarisDompet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                Text(
+                  baris.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: teks.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
                 Row(
                   children: [
-                    Flexible(
-                      child: Text(
-                        baris.nama,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: teks.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
                     if (baris.isDefault) ...[
-                      const SizedBox(width: 6),
                       const StatusPill(
                         label: 'Aktif',
                         color: AppColors.success,
                       ),
+                      const SizedBox(width: 6),
                     ],
+                    Expanded(
+                      child: Text(
+                        baris.isDefault
+                            ? 'Sumber dana utama'
+                            : 'Saldo awal ${formatRupiah(baris.saldoAwal)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: teks.bodySmall?.copyWith(fontSize: 12),
+                      ),
+                    ),
                   ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  baris.isDefault
-                      ? 'Sumber dana utama'
-                      : 'Saldo awal ${formatRupiah(baris.saldoAwal)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: teks.bodySmall?.copyWith(fontSize: 12),
                 ),
               ],
             ),
@@ -423,6 +423,7 @@ class _BarisDompet extends StatelessWidget {
                 style: teks.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: negatif ? AppColors.danger : AppColors.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               const SizedBox(height: 2),

@@ -104,13 +104,34 @@ class _AppTextFieldState extends State<AppTextField> {
                   : textTheme.bodyMedium?.copyWith(
                       color: AppColors.textDisabled,
                     ),
+              textAlignVertical: TextAlignVertical.center,
               decoration: InputDecoration(
                 isDense: true,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 counterText: '',
                 hintText: widget.hint,
-                prefixIcon: widget.prefix,
+                prefixIcon: widget.prefix != null
+                    ? Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: widget.prefix,
+                      )
+                    : null,
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 0,
+                  minHeight: 0,
+                ),
                 suffixIcon: widget.suffix,
+                suffixIconConstraints: const BoxConstraints(
+                  minWidth: 0,
+                  minHeight: 0,
+                ),
               ),
             ),
           ),

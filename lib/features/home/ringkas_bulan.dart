@@ -68,19 +68,24 @@ class BagianKategori {
   double porsi(num total) => total <= 0 ? 0 : nilai / total * 100;
 }
 
-/// Ringkasan bulan berjalan (L08 kartu saldo + donut + top-3).
+/// Ringkasan bulan berjalan (L08 kartu saldo + alokasi + top-3).
 class RingkasBulan {
   const RingkasBulan({
     required this.pemasukan,
     required this.pengeluaran,
     required this.perKategori,
+    this.saldoAwal = 0,
   });
 
   static const kosong = RingkasBulan(
     pemasukan: 0,
     pengeluaran: 0,
     perKategori: <BagianKategori>[],
+    saldoAwal: 0,
   );
+
+  /// Jumlah saldo_awal seluruh dompet user (t_dompet).
+  final double saldoAwal;
 
   /// Jumlah jenis 'masuk' di periode berjalan.
   final double pemasukan;
@@ -89,19 +94,19 @@ class RingkasBulan {
   final double pengeluaran;
 
   /// Semua baris t_kategori dengan total keluar per kategori, urut terbesar
-  /// (kategori tanpa transaksi tetap ada, nilainya 0 - donut tampil 9
-  /// kategori).
+  /// (kategori tanpa transaksi tetap ada, nilainya 0 - 9 kategori bawaan).
   final List<BagianKategori> perKategori;
 
-  /// Sisa saldo bulan ini = pemasukan - pengeluaran (DESIGN L08 butir 3).
-  double get sisa => pemasukan - pengeluaran;
+  /// Total dana tersedia bulan ini = saldo awal dompet + pemasukan bulan ini.
+  double get totalDana => saldoAwal + pemasukan;
 
-  /// Donut (DESIGN 5.8): lingkaran penuh = pemasukan, potongan warna =
-  /// pengeluaran per kategori, sisanya `border`. Kalau belum ada pemasukan,
-  /// lingkaran penuh = pengeluaran (biar potongan tetap kebaca).
-  double get dasarDonut => pemasukan > 0 ? pemasukan : pengeluaran;
+  /// Sisa saldo = total dana (saldo awal dompet + pemasukan) - pengeluaran.
+  double get sisa => totalDana - pengeluaran;
 
-  /// Angka di tengah donut: persen sisa dari pemasukan.
+  /// Penyebut bar/donut: total dana tersedia (atau pengeluaran bila dana 0).
+  double get dasarDonut => totalDana > 0 ? totalDana : pengeluaran;
+
+  /// Persen sisa dari total dana tersedia.
   double get persenSisa {
     if (dasarDonut <= 0) return 100;
     final nilai = sisa / dasarDonut * 100;
@@ -116,9 +121,11 @@ class RingkasBulan {
 
   /// [transaksi] sudah di-filter periode berjalan sama DAO (rentangTanggal).
   /// [kategori] = baris t_kategori bawaan + milik user (buat warna & nama).
+  /// [saldoAwal] = total saldo_awal dari t_dompet user (opsional, default 0).
   static RingkasBulan hitung({
     required List<Map<String, Object?>> transaksi,
     required List<Map<String, Object?>> kategori,
+    double saldoAwal = 0,
   }) {
     var masuk = 0.0;
     var keluar = 0.0;
@@ -151,6 +158,7 @@ class RingkasBulan {
     daftar.sort((a, b) => b.nilai.compareTo(a.nilai));
 
     return RingkasBulan(
+      saldoAwal: saldoAwal,
       pemasukan: masuk,
       pengeluaran: keluar,
       perKategori: daftar,
